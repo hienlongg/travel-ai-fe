@@ -1,4 +1,9 @@
+import { useState } from "react";
+import MapView from "../components/MapView";
+
 export default function ChatbotPage() {
+  const [mapQuery, setMapQuery] = useState("Mang Den Kon Tum"); // default
+  
   return (
     <div className="flex h-screen overflow-hidden">
       {/* LEFT SIDEBAR */}
@@ -18,12 +23,9 @@ export default function ChatbotPage() {
       </div>
 
       {/* RIGHT MAP */}
-      <div className="w-[40%] min-w-[350px] bg-gray-200 border-l">
-        {/* Map placeholder */}
-        <div className="w-full h-full flex items-center justify-center text-gray-600">
-          Map View
+       <div className="w-[40%] min-w-[350px] h-full border-l">
+          <MapView query={mapQuery} />
         </div>
-      </div>
     </div>
   );
 }
