@@ -6,6 +6,7 @@ import {
   Building2,
   Bike,
   Waves,
+  ArrowRight,
 } from "lucide-react";
 
 const interests = [
@@ -67,66 +68,81 @@ const interests = [
 
 export function HowItWorks() {
   return (
-    <section className="py-32 bg-gray-50">
-      <div className="container mx-auto px-12">
-        <div className="text-center mb-20">
-          <h2 className="text-gray-900 mb-4 text-5xl">How it Works</h2>
+    <section className="py-32 bg-white relative overflow-hidden">
+      {/* Decorative background elements */}
+      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+        <div className="absolute top-1/4 left-0 w-96 h-96 bg-gray-50 rounded-full blur-3xl opacity-60 -translate-x-1/2"></div>
+        <div className="absolute bottom-1/4 right-0 w-96 h-96 bg-slate-50 rounded-full blur-3xl opacity-60 translate-x-1/2"></div>
+      </div>
+
+      <div className="container mx-auto px-12 relative z-10">
+        <div className="text-center mb-24">
+          <span className="text-gray-900 font-semibold tracking-wider text-sm uppercase mb-4 block">Process</span>
+          <h2 className="text-slate-900 mb-4 text-5xl font-bold tracking-tight">How it Works</h2>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-24 items-center max-w-7xl mx-auto">
           {/* Left side - Text */}
-          <div>
-            <h3 className="text-gray-900 mb-8 text-4xl leading-tight">
+          <div className="relative">
+            <h3 className="text-slate-900 mb-8 text-4xl leading-tight font-bold">
               Start chatting
               <br />
-              with us.
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-gray-900 to-slate-700">with us.</span>
             </h3>
-            <p className="text-gray-600 leading-relaxed text-lg mb-6">
+            <p className="text-slate-600 leading-relaxed text-lg mb-8 font-light">
               Ask us for suggestions for any destination or ask us for an entire
               itinerary. Be as specific as you can about the types of
               experiences that interest you or take our quiz to determine your
               travel style.
             </p>
+            
+            <div className="flex items-center gap-4">
+               <button className="group flex items-center gap-2 text-gray-900 font-medium hover:text-black transition-colors">
+                 Take the quiz
+                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+               </button>
+            </div>
           </div>
 
           {/* Right side - Interest bubbles with image */}
           <div className="relative">
             {/* Center image placeholder */}
-            <div className="w-40 h-40 rounded-full bg-gradient-to-br from-blue-100 to-purple-100 mx-auto mb-8 flex items-center justify-center overflow-hidden border-4 border-white shadow-xl">
+            <div className="relative z-20 w-48 h-48 rounded-full bg-white mx-auto mb-8 flex items-center justify-center overflow-hidden border-4 border-white shadow-2xl shadow-gray-500/20">
+              <div className="absolute inset-0 bg-gradient-to-br from-gray-50 to-slate-50"></div>
               <img
                 src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&h=200&fit=crop"
                 alt="Chat assistant"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover relative z-10"
               />
             </div>
 
             {/* Interest bubbles arranged in circular pattern */}
-            <div className="relative h-96">
+            <div className="relative h-[450px] -mt-12">
               {interests.map((interest, index) => {
                 const Icon = interest.icon;
                 const angle =
                   (index / interests.length) * 2 * Math.PI - Math.PI / 2;
-                const radius = 180;
+                const radius = 200;
                 const x = Math.cos(angle) * radius;
                 const y = Math.sin(angle) * radius;
 
                 return (
                   <div
                     key={index}
-                    className="absolute w-28 h-28 rounded-2xl overflow-hidden shadow-xl hover:scale-110 transition-transform cursor-pointer border-2 border-white"
+                    className="absolute w-24 h-24 rounded-2xl overflow-hidden shadow-lg hover:shadow-xl hover:scale-110 transition-all duration-300 cursor-pointer border-2 border-white group"
                     style={{
-                      left: `calc(50% + ${x}px - 3.5rem)`,
-                      top: `calc(50% + ${y}px - 3.5rem)`,
+                      left: `calc(50% + ${x}px - 3rem)`,
+                      top: `calc(50% + ${y}px - 3rem)`,
                     }}
                   >
                     <img
                       src={interest.image}
                       alt={interest.label}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent flex items-end p-3">
-                      <div className="flex items-center gap-1.5 text-white text-xs">
-                        <Icon className="w-3.5 h-3.5" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/20 to-transparent flex items-end p-2 opacity-90 group-hover:opacity-100 transition-opacity">
+                      <div className="flex items-center gap-1 text-white text-[10px] font-medium">
+                        <Icon className="w-3 h-3" />
                         <span className="line-clamp-1">{interest.label}</span>
                       </div>
                     </div>
@@ -136,16 +152,16 @@ export function HowItWorks() {
             </div>
 
             {/* Chat input mockup */}
-            <div className="mt-12 max-w-lg mx-auto">
-              <div className="bg-white border-2 border-gray-900 rounded-full px-8 py-5 flex items-center gap-4 shadow-lg">
+            <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-12 w-full max-w-md z-30">
+              <div className="bg-white/80 backdrop-blur-md border border-white/50 rounded-full px-6 py-4 flex items-center gap-4 shadow-xl shadow-gray-500/10">
                 <input
                   type="text"
                   placeholder="Ask us anything..."
-                  className="flex-1 outline-none text-gray-700 placeholder:text-gray-400"
+                  className="flex-1 outline-none bg-transparent text-slate-700 placeholder:text-slate-400"
                   disabled
                 />
-                <button className="w-12 h-12 bg-gray-900 rounded-full flex items-center justify-center hover:bg-gray-800 transition-colors">
-                  <span className="text-white text-xl">→</span>
+                <button className="w-10 h-10 bg-gradient-to-r from-gray-900 to-slate-800 rounded-full flex items-center justify-center hover:shadow-lg hover:shadow-gray-500/30 transition-all duration-300 transform hover:scale-105">
+                  <ArrowRight className="w-5 h-5 text-white" />
                 </button>
               </div>
             </div>

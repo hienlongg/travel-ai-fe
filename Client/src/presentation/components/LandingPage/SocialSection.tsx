@@ -1,5 +1,5 @@
 //import { ImageWithFallback } from "./figma/ImageWithFallback";
-import { Instagram } from "lucide-react";
+import { Instagram, Send } from "lucide-react";
 
 const socialImages = [
   "https://images.unsplash.com/photo-1726669451920-f84bfadec5b9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=500",
@@ -18,55 +18,66 @@ const hashtags = [
 
 export function SocialSection() {
   return (
-    <section className="py-32 bg-white">
-      <div className="container mx-auto px-8">
+    <section className="py-32 bg-slate-50 relative overflow-hidden">
+      {/* Background decoration */}
+      <div className="absolute inset-0 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:16px_16px] opacity-50"></div>
+      
+      <div className="container mx-auto px-8 relative z-10">
         <div className="max-w-5xl mx-auto text-center">
-          <h2 className="text-gray-900 mb-16 text-5xl">
-            Tag us on your next trip.
-          </h2>
+          <div className="mb-16">
+            <span className="text-gray-900 font-semibold tracking-wider text-sm uppercase mb-4 block">Community</span>
+            <h2 className="text-slate-900 text-5xl font-bold tracking-tight">
+              Tag us on your next trip.
+            </h2>
+          </div>
 
           {/* Image Grid */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-16">
             {socialImages.map((image, index) => (
               <div
                 key={index}
-                className="aspect-square rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow cursor-pointer"
+                className="group relative aspect-square rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl hover:shadow-gray-500/20 transition-all duration-500 cursor-pointer"
               >
+                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors z-10 duration-300"></div>
                 <img
                   src={image}
                   alt={`Travel photo ${index + 1}`}
-                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                 />
+                <div className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transform translate-y-4 group-hover:translate-y-0 transition-all duration-300 z-20">
+                  <div className="bg-white/90 backdrop-blur p-2 rounded-full shadow-sm">
+                    <Instagram className="w-4 h-4 text-gray-900" />
+                  </div>
+                </div>
               </div>
             ))}
           </div>
 
           {/* Social Icons */}
-          <div className="flex items-center justify-center gap-6 mb-8">
+          <div className="flex items-center justify-center gap-8 mb-12">
             <a
               href="#"
-              className="w-14 h-14 rounded-full bg-gray-900 flex items-center justify-center hover:bg-gray-700 transition-colors"
+              className="group relative w-16 h-16 rounded-full bg-white flex items-center justify-center shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
             >
-              <Instagram className="w-6 h-6 text-white" />
+              <div className="absolute inset-0 bg-gradient-to-tr from-gray-900 to-slate-800 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+              <Instagram className="w-7 h-7 text-slate-700 group-hover:text-white relative z-10 transition-colors" />
             </a>
             <a
               href="#"
-              className="w-14 h-14 rounded-full bg-gray-900 flex items-center justify-center hover:bg-gray-700 transition-colors"
+              className="group relative w-16 h-16 rounded-full bg-white flex items-center justify-center shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
             >
-              <svg
-                className="w-6 h-6 text-white"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-              >
-                <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" />
-              </svg>
+              <div className="absolute inset-0 bg-gradient-to-tr from-gray-900 to-slate-800 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+              <Send className="w-7 h-7 text-slate-700 group-hover:text-white relative z-10 transition-colors ml-1" />
             </a>
           </div>
 
           {/* Hashtags */}
           <div className="flex flex-wrap items-center justify-center gap-3">
             {hashtags.map((tag) => (
-              <span key={tag} className="text-gray-900 text-lg">
+              <span 
+                key={tag} 
+                className="px-4 py-2 rounded-full bg-white border border-slate-200 text-slate-600 text-sm font-medium hover:border-gray-300 hover:text-black hover:bg-gray-50 transition-colors cursor-default"
+              >
                 {tag}
               </span>
             ))}

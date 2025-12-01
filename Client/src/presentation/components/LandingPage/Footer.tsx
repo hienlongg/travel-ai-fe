@@ -20,15 +20,15 @@ const partners = [
 
 export function Footer() {
   return (
-    <footer className="bg-white border-t border-gray-200">
+    <footer className="bg-white border-t border-slate-100">
       {/* Partners Section */}
-      <div className="border-b border-gray-200 py-16">
+      <div className="border-b border-slate-100 py-16 bg-slate-50/50">
         <div className="container mx-auto px-8">
-          <div className="flex items-center justify-center gap-16 flex-wrap">
+          <div className="flex items-center justify-center gap-16 flex-wrap opacity-70 grayscale hover:grayscale-0 transition-all duration-500">
             {partners.map((partner) => (
               <div
                 key={partner.name}
-                className="text-2xl"
+                className="text-2xl font-bold tracking-tight"
                 style={{ color: partner.color }}
               >
                 {partner.name}
@@ -39,26 +39,58 @@ export function Footer() {
       </div>
 
       {/* Main Footer */}
-      <div className="container mx-auto px-8 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 mb-16">
+      <div className="container mx-auto px-8 py-20">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 mb-20">
           {/* Brand */}
           <div className="lg:col-span-2">
-            <div className="flex items-center gap-2 mb-8">
-              <Sparkles className="w-6 h-6 text-gray-900" />
-              <span className="text-gray-900">mindtrip.</span>
+            <div className="flex items-center gap-2 mb-6">
+              <div className="p-1.5 bg-gradient-to-tr from-gray-900 to-slate-800 rounded-lg shadow-md">
+                <Sparkles className="w-4 h-4 text-white" />
+              </div>
+              <span className="text-slate-900 font-bold text-xl tracking-tight">VoyAIage.</span>
+            </div>
+            <p className="text-slate-500 text-sm leading-relaxed max-w-xs mb-8">
+              Experience the world your way with AI-powered travel planning that adapts to your unique style and preferences.
+            </p>
+            
+            <div className="flex items-center gap-4">
+              <a
+                href="#"
+                className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 hover:bg-black hover:text-white transition-all duration-300"
+              >
+                <Instagram className="w-5 h-5" />
+              </a>
+              <a
+                href="#"
+                className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 hover:bg-black hover:text-white transition-all duration-300"
+              >
+                <Facebook className="w-5 h-5" />
+              </a>
+              <a
+                href="#"
+                className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 hover:bg-black hover:text-white transition-all duration-300"
+              >
+                <Twitter className="w-5 h-5" />
+              </a>
+              <a
+                href="#"
+                className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 hover:bg-black hover:text-white transition-all duration-300"
+              >
+                <Youtube className="w-5 h-5" />
+              </a>
             </div>
           </div>
 
           {/* Links */}
           {Object.entries(footerLinks).map(([category, links]) => (
             <div key={category}>
-              <h4 className="text-gray-900 mb-4 text-sm italic">{category}</h4>
-              <ul className="space-y-3">
+              <h4 className="text-slate-900 mb-6 text-sm font-semibold uppercase tracking-wider">{category}</h4>
+              <ul className="space-y-4">
                 {links.map((link) => (
                   <li key={link}>
                     <a
                       href="#"
-                      className="text-gray-600 hover:text-blue-600 transition-colors text-sm"
+                      className="text-slate-500 hover:text-black transition-colors text-sm font-medium"
                     >
                       {link}
                     </a>
@@ -67,81 +99,45 @@ export function Footer() {
               </ul>
             </div>
           ))}
-        </div>
-
-        {/* QR Code & App Download */}
-        <div className="flex items-center gap-4 mb-12">
-          <div className="w-20 h-20 bg-gray-900 rounded-lg flex items-center justify-center">
-            <div className="w-16 h-16 bg-white rounded grid grid-cols-3 gap-1 p-1">
-              {[...Array(9)].map((_, i) => (
-                <div key={i} className="bg-gray-900 rounded-sm"></div>
-              ))}
-            </div>
-          </div>
+          
+           {/* QR Code & App Download */}
           <div>
-            <p className="text-gray-900 text-sm">Get our iOS app</p>
+             <h4 className="text-slate-900 mb-6 text-sm font-semibold uppercase tracking-wider">Get the App</h4>
+             <div className="flex items-center gap-4 mb-4">
+              <div className="w-24 h-24 bg-white border border-slate-200 rounded-xl flex items-center justify-center shadow-sm p-2">
+                <div className="w-full h-full bg-slate-900 rounded-lg grid grid-cols-3 gap-1 p-1">
+                  {[...Array(9)].map((_, i) => (
+                    <div key={i} className="bg-white rounded-[1px]"></div>
+                  ))}
+                </div>
+              </div>
+            </div>
+            <p className="text-slate-500 text-xs">Scan to download our app and start your journey.</p>
           </div>
         </div>
 
         {/* Bottom */}
-        <div className="pt-8 border-t border-gray-200 flex flex-col md:flex-row items-center justify-between gap-6">
-          <p className="text-gray-500 text-sm">© 2025 Mindtrip, Inc.</p>
+        <div className="pt-8 border-t border-slate-100 flex flex-col md:flex-row items-center justify-between gap-6">
+          <p className="text-slate-400 text-sm font-medium">© 2025 VoyAIage, Inc. All rights reserved.</p>
 
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-8">
             <a
               href="#"
-              className="text-gray-500 hover:text-blue-600 transition-colors text-sm"
+              className="text-slate-400 hover:text-black transition-colors text-sm font-medium"
             >
               Privacy Policy
             </a>
             <a
               href="#"
-              className="text-gray-500 hover:text-blue-600 transition-colors text-sm"
+              className="text-slate-400 hover:text-black transition-colors text-sm font-medium"
             >
               Terms of Service
             </a>
-          </div>
-
-          <div className="flex items-center gap-4">
             <a
               href="#"
-              className="text-gray-900 hover:text-blue-600 transition-colors"
+              className="text-slate-400 hover:text-black transition-colors text-sm font-medium"
             >
-              <Instagram className="w-5 h-5" />
-            </a>
-            <a
-              href="#"
-              className="text-gray-900 hover:text-blue-600 transition-colors"
-            >
-              <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" />
-              </svg>
-            </a>
-            <a
-              href="#"
-              className="text-gray-900 hover:text-blue-600 transition-colors"
-            >
-              <Facebook className="w-5 h-5" />
-            </a>
-            <a
-              href="#"
-              className="text-gray-900 hover:text-blue-600 transition-colors"
-            >
-              <Twitter className="w-5 h-5" />
-            </a>
-            <a
-              href="#"
-              className="text-gray-900 hover:text-blue-600 transition-colors"
-            >
-              <Youtube className="w-5 h-5" />
-            </a>
-            <a
-              href="#"
-              className="text-gray-900 hover:text-blue-600 transition-colors"
-            >
-              <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
-              </svg>
+              Cookie Policy
             </a>
           </div>
         </div>
