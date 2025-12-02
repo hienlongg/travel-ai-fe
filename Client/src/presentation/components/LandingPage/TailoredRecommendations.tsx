@@ -173,12 +173,12 @@ export function TailoredRecommendations() {
                 <button className="px-4 py-2 border-b-2 border-gray-900 text-gray-900 font-medium text-sm">
                   Diary
                 </button>
-                <button className="px-4 py-2 text-slate-400 font-medium text-sm hover:text-slate-600 transition-colors">
+                {/* <button className="px-4 py-2 text-slate-400 font-medium text-sm hover:text-slate-600 transition-colors">
                   Itinerary
                 </button>
                 <button className="px-4 py-2 text-slate-400 font-medium text-sm hover:text-slate-600 transition-colors">
                   Budget
-                </button>
+                </button> */}
               </div>
 
               <div className="space-y-6">

@@ -68,26 +68,39 @@ const interests = [
 
 export function HowItWorks() {
   return (
-    <section className="py-32 bg-white relative overflow-hidden">
-      {/* Decorative background elements */}
-      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-        <div className="absolute top-1/4 left-0 w-96 h-96 bg-gray-50 rounded-full blur-3xl opacity-60 -translate-x-1/2"></div>
-        <div className="absolute bottom-1/4 right-0 w-96 h-96 bg-slate-50 rounded-full blur-3xl opacity-60 translate-x-1/2"></div>
+    <section className="py-24 relative overflow-hidden bg-slate-50/50">
+      {/* Background Color Blocks */}
+      <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none">
+        {/* Top Right Block */}
+        <div className="absolute top-0 right-0 w-[800px] h-[600px] bg-orange-50 rounded-bl-[100px] opacity-60"></div>
+        {/* Bottom Left Block */}
+        <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-amber-50 rounded-tr-[100px] opacity-60"></div>
+        {/* Center Accent Block */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1000px] h-[400px] bg-white rounded-full blur-3xl opacity-40"></div>
+        
+        {/* Grid Pattern Overlay */}
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]"></div>
       </div>
 
-      <div className="container mx-auto px-12 relative z-10">
-        <div className="text-center mb-24">
-          <span className="text-gray-900 font-semibold tracking-wider text-sm uppercase mb-4 block">Process</span>
-          <h2 className="text-slate-900 mb-4 text-5xl font-bold tracking-tight">How it Works</h2>
+      <div className="container mx-auto px-8 relative z-10">
+        <div className="text-center mb-20">
+          <div className="inline-block mb-4">
+            <span className="px-4 py-1.5 rounded-full bg-white border border-orange-100 text-orange-700 text-xs font-medium tracking-wide uppercase shadow-sm">
+              Process
+            </span>
+          </div>
+          <h2 className="text-slate-900 mb-4 text-5xl font-bold tracking-tight font-display">
+            How it Works
+          </h2>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-24 items-center max-w-7xl mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center max-w-6xl mx-auto">
           {/* Left side - Text */}
-          <div className="relative">
-            <h3 className="text-slate-900 mb-8 text-4xl leading-tight font-bold">
+          <div className="relative bg-white/60 backdrop-blur-sm p-8 rounded-3xl border border-white/50 shadow-sm">
+            <h3 className="text-slate-900 mb-6 text-4xl leading-tight font-bold">
               Start chatting
               <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-gray-900 to-slate-700">with us.</span>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-600 to-amber-600">with us.</span>
             </h3>
             <p className="text-slate-600 leading-relaxed text-lg mb-8 font-light">
               Ask us for suggestions for any destination or ask us for an entire
@@ -97,7 +110,7 @@ export function HowItWorks() {
             </p>
             
             <div className="flex items-center gap-4">
-               <button className="group flex items-center gap-2 text-gray-900 font-medium hover:text-black transition-colors">
+               <button className="group flex items-center gap-2 px-6 py-3 bg-slate-900 text-white rounded-full font-medium hover:bg-black transition-all hover:shadow-lg hover:-translate-y-0.5">
                  Take the quiz
                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                </button>
@@ -107,8 +120,8 @@ export function HowItWorks() {
           {/* Right side - Interest bubbles with image */}
           <div className="relative">
             {/* Center image placeholder */}
-            <div className="relative z-20 w-48 h-48 rounded-full bg-white mx-auto mb-8 flex items-center justify-center overflow-hidden border-4 border-white shadow-2xl shadow-gray-500/20">
-              <div className="absolute inset-0 bg-gradient-to-br from-gray-50 to-slate-50"></div>
+            <div className="relative z-20 w-48 h-48 rounded-full bg-white mx-auto mb-8 flex items-center justify-center overflow-hidden border-4 border-white shadow-2xl shadow-orange-900/10">
+              <div className="absolute inset-0 bg-gradient-to-br from-orange-50 to-amber-50"></div>
               <img
                 src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&h=200&fit=crop"
                 alt="Chat assistant"
@@ -122,29 +135,27 @@ export function HowItWorks() {
                 const Icon = interest.icon;
                 const angle =
                   (index / interests.length) * 2 * Math.PI - Math.PI / 2;
-                const radius = 200;
+                const radius = 180; // Slightly reduced radius for tighter packing
                 const x = Math.cos(angle) * radius;
                 const y = Math.sin(angle) * radius;
 
                 return (
                   <div
                     key={index}
-                    className="absolute w-24 h-24 rounded-2xl overflow-hidden shadow-lg hover:shadow-xl hover:scale-110 transition-all duration-300 cursor-pointer border-2 border-white group"
+                    className="absolute w-20 h-20 rounded-2xl overflow-hidden shadow-lg hover:shadow-xl hover:scale-110 transition-all duration-300 cursor-pointer border-2 border-white group bg-white"
                     style={{
-                      left: `calc(50% + ${x}px - 3rem)`,
-                      top: `calc(50% + ${y}px - 3rem)`,
+                      left: `calc(50% + ${x}px - 2.5rem)`,
+                      top: `calc(50% + ${y}px - 2.5rem)`,
                     }}
                   >
                     <img
                       src={interest.image}
                       alt={interest.label}
-                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110 opacity-90 group-hover:opacity-100"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 via-slate-900/20 to-transparent flex items-end p-2 opacity-90 group-hover:opacity-100 transition-opacity">
-                      <div className="flex items-center gap-1 text-white text-[10px] font-medium">
-                        <Icon className="w-3 h-3" />
-                        <span className="line-clamp-1">{interest.label}</span>
-                      </div>
+                    <div className="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors"></div>
+                    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/40">
+                       <Icon className="w-6 h-6 text-white drop-shadow-md" />
                     </div>
                   </div>
                 );
@@ -152,15 +163,15 @@ export function HowItWorks() {
             </div>
 
             {/* Chat input mockup */}
-            <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-12 w-full max-w-md z-30">
-              <div className="bg-white/80 backdrop-blur-md border border-white/50 rounded-full px-6 py-4 flex items-center gap-4 shadow-xl shadow-gray-500/10">
+            <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-8 w-full max-w-md z-30">
+              <div className="bg-white border border-gray-100 rounded-full px-6 py-4 flex items-center gap-4 shadow-xl shadow-orange-900/5">
                 <input
                   type="text"
                   placeholder="Ask us anything..."
                   className="flex-1 outline-none bg-transparent text-slate-700 placeholder:text-slate-400"
                   disabled
                 />
-                <button className="w-10 h-10 bg-gradient-to-r from-gray-900 to-slate-800 rounded-full flex items-center justify-center hover:shadow-lg hover:shadow-gray-500/30 transition-all duration-300 transform hover:scale-105">
+                <button className="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center hover:bg-orange-600 transition-all duration-300 transform hover:scale-105 shadow-lg shadow-orange-500/30">
                   <ArrowRight className="w-5 h-5 text-white" />
                 </button>
               </div>
