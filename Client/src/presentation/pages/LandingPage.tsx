@@ -1,3 +1,4 @@
+import NavBar from "../components/LandingPage/NaviBar";
 import { Hero } from "../components/LandingPage/Hero";
 import { HowItWorks } from "../components/LandingPage/HowItWorks";
 import { TailoredRecommendations } from "../components/LandingPage/TailoredRecommendations";
@@ -12,6 +13,7 @@ interface LandingPageProps {
 export default function LandingPage({ onStartChat }: LandingPageProps) {
   return (
     <>
+      <NavBar />
       <Hero onStartChat={onStartChat} />
       <HowItWorks />
       <TailoredRecommendations />

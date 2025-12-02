@@ -24,48 +24,7 @@ export function Hero({ onStartChat }: HeroProps) {
   }, []);
 
   return (
-    <div className="relative bg-gradient-to-br from-orange-50 via-white to-amber-50 min-h-[90vh] overflow-hidden">
-      {/* Navigation */}
-      <nav className="fixed top-0 left-0 right-0 px-12 py-6 flex items-center justify-between z-50 bg-white/70 backdrop-blur-md border-b border-white/20 shadow-sm transition-all duration-300">
-        <div className="flex items-center gap-2">
-          <div className="p-2 bg-gradient-to-tr from-gray-900 to-slate-800 rounded-lg shadow-lg shadow-gray-500/20">
-            <Sparkles className="w-5 h-5 text-white" />
-          </div>
-          <span className="text-slate-900 font-bold text-xl tracking-tight">VoyAIage.</span>
-        </div>
-        <div className="flex items-center gap-10">
-          <a
-            href="#"
-            className="text-slate-600 text-sm font-medium hover:text-black transition-colors"
-          >
-            About Us
-          </a>
-          <a
-            href="#"
-            className="text-slate-600 text-sm font-medium hover:text-black transition-colors"
-          >
-            Contact
-          </a>
-          <a
-            href="#"
-            className="text-slate-600 text-sm font-medium hover:text-black transition-colors"
-          >
-            Dev
-          </a>
-          <div className="flex items-center gap-4 ml-6">
-            <button className="px-5 py-2 text-slate-600 text-sm font-medium hover:text-black transition-colors">
-              Get app
-            </button>
-            <button className="px-5 py-2 text-slate-600 text-sm font-medium hover:text-black transition-colors">
-              Log in
-            </button>
-            <button className="px-6 py-2.5 bg-slate-900 text-white rounded-full text-sm font-medium hover:bg-black transition-all hover:shadow-lg hover:-translate-y-0.5">
-              Register
-            </button>
-          </div>
-        </div>
-      </nav>
-
+    <div className="min-h-screen items-center relative bg-gradient-to-br from-orange-50 via-white to-amber-50 overflow-hidden">
       {/* Hero Content */}
       <div className="relative container mx-auto px-12 pt-32 pb-24 z-10">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">

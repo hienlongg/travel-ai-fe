@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
-import { MessageBubble } from "./MessageBubble.tsx";
-import { InputBar } from "./InputBar.tsx";
+import { MessageBubble } from "../ChatbotPage/MessageBubble.tsx";
+import { InputBar } from "../ChatbotPage/InputBar.tsx";
 
 interface Message {
   id: number;

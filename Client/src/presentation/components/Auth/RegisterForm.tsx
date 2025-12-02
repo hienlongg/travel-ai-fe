@@ -1,11 +1,34 @@
+import { useState } from 'react';
 import InputField from '../Auth/common/InputField';
 import Button from '../Auth/common/Button';
+import { useAuth } from '@/app/providers/AuthProvider';
 
 interface RegisterFormProps {
     onSwitchToLogin?: () => void;
 }
 
 const RegisterForm = ({ onSwitchToLogin }: RegisterFormProps) => {
+    const { register } = useAuth();
+    const [fullName, setFullName] = useState('');
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const [error, setError] = useState('');
+    const [loading, setLoading] = useState(false);
+
+    const handleSubmit = async () => {
+        setError('');
+        setLoading(true);
+        try {
+            await register(email, password, fullName);
+            // Close modal or redirect handled by parent/auth state change
+            window.location.reload(); // Simple reload to refresh state/UI for now
+        } catch (err: any) {
+            setError(err.message || 'Registration failed');
+        } finally {
+            setLoading(false);
+        }
+    };
+
     return (
         <div className="w-full">
             {/* Header */}
@@ -22,24 +45,31 @@ const RegisterForm = ({ onSwitchToLogin }: RegisterFormProps) => {
 
             {/* Form Register */}
             <div className="mt-8 space-y-4">
+                {error && <div className="text-red-500 text-sm">{error}</div>}
 
                 <InputField
                     type="text"
                     placeholder="Full Name"
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
                 />
 
                 <InputField
                     type="email"
                     placeholder="Email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                 />
 
                 <InputField
                     isPassword
                     placeholder="Password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
                 />
 
-                <Button className="mt-2">
-                    Sign Up
+                <Button className="mt-2" onClick={handleSubmit} disabled={loading}>
+                    {loading ? 'Signing Up...' : 'Sign Up'}
                 </Button>
             </div>
 

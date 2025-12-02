@@ -1,10 +1,10 @@
 import { useState } from "react";
-import MapView from "../components/MapView";
-import { ChatWindow } from "../components/ChatWindow";
-import Sidebar from "../components/MainComponents/SideBar";
+import MapView from "../components/ChatbotPage/MapView";
+import { ChatWindow } from "../components/ChatbotPage/ChatWindow";
+import Sidebar from "../components/ChatbotPage/SideBar";
 
 export default function ChatbotPage() {
-  const [mapQuery, setMapQuery] = useState("Mang Den Kon Tum");
+  const [mapQuery] = useState("Mang Den Kon Tum");
 
   return (
     <div className="flex h-screen w-full">
