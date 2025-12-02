@@ -33,7 +33,7 @@ app.register_blueprint(auth_bp)
 @app.route('/')
 def home():
     """Health check endpoint."""
-    return jsonify({"message": "TheAIage Server is Running"}), 200
+    return jsonify({"message": "VoyAIage Server is Running"}), 200
 
 
 if __name__ == "__main__":
