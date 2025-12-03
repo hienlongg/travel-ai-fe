@@ -5,9 +5,10 @@ import { useAuth } from '@/app/providers/AuthProvider';
 
 interface RegisterFormProps {
     onSwitchToLogin?: () => void;
+    onSuccess?: () => void;
 }
 
-const RegisterForm = ({ onSwitchToLogin }: RegisterFormProps) => {
+const RegisterForm = ({ onSwitchToLogin, onSuccess }: RegisterFormProps) => {
     const { register } = useAuth();
     const [fullName, setFullName] = useState('');
     const [email, setEmail] = useState('');
@@ -20,8 +21,14 @@ const RegisterForm = ({ onSwitchToLogin }: RegisterFormProps) => {
         setLoading(true);
         try {
             await register(email, password, fullName);
-            // Close modal or redirect handled by parent/auth state change
-            window.location.reload(); // Simple reload to refresh state/UI for now
+            // Call success callback if provided, otherwise switch to login or reload
+            if (onSuccess)
+                onSuccess();
+            else if (onSwitchToLogin)
+                onSwitchToLogin();
+            else
+                window.location.href = '/login';
+            
         } catch (err: any) {
             setError(err.message || 'Registration failed');
         } finally {

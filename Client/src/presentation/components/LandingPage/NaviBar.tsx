@@ -79,9 +79,6 @@ export default function NavBar() {
               {/* If logged in: show User + Logout */}
               {user && (
                 <div className="flex items-center gap-6">
-                  <span className="font-medium text-black">
-                    Hi, {user.Email}
-                  </span>
                   <a href="/dashboard" className="flex items-center gap-2">
                     <img
                       src={userIcon}
@@ -92,7 +89,7 @@ export default function NavBar() {
                   <button
                     onClick={logout}
                     className="inline-block font-medium 
-                              text-red-600 hover:underline 
+                              text-black-600 hover:underline 
                               underline-offset-4"
                   >
                     Logout
