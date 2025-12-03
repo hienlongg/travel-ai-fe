@@ -1,11 +1,38 @@
+import { useState } from 'react';
 import InputField from '../Auth/common/InputField';
 import Button from '../Auth/common/Button';
+import { useAuth } from '@/app/providers/AuthProvider';
 
 interface LoginFormProps {
     onSwitchToRegister?: () => void;
+    onSuccess?: () => void;
 }
 
-const LoginForm = ({ onSwitchToRegister }: LoginFormProps) => {
+const LoginForm = ({ onSwitchToRegister, onSuccess }: LoginFormProps) => {
+    const { login } = useAuth();
+    const [email, setEmail] = useState('');
+    const [password, setPassword] = useState('');
+    const [error, setError] = useState('');
+    const [loading, setLoading] = useState(false);
+
+    const handleSubmit = async () => {
+        setError('');
+        setLoading(true);
+        try {
+            await login(email, password);
+            // Call success callback if provided, otherwise redirect to landing page
+            if (onSuccess)
+                onSuccess();
+            else 
+                window.location.href = '/';
+            
+        } catch (err: any) {
+            setError(err.message || 'Login failed');
+        } finally {
+            setLoading(false);
+        }
+    };
+
     return (
         <div className="w-full">
             {/* Header */}
@@ -23,22 +50,27 @@ const LoginForm = ({ onSwitchToRegister }: LoginFormProps) => {
 
             {/* Form Login */}
             <div className="mt-8 space-y-4">
+                {error && <div className="text-red-500 text-sm">{error}</div>}
 
                 <InputField
                     type="email"
                     placeholder="Email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                 />
 
                 <InputField
                     isPassword
                     placeholder="Password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
                 />
 
-                <Button className="mt-2">
-                    Continue
+                <Button className="mt-2" onClick={handleSubmit} disabled={loading}>
+                    {loading ? 'Logging in...' : 'Continue'}
                 </Button>
             </div>
-            
+
             {/* Move to Register */}
             <div className="mt-6 text-center 
                             text-[15px] text-gray-600">
@@ -59,7 +91,7 @@ const LoginForm = ({ onSwitchToRegister }: LoginFormProps) => {
                         Sign up
                     </a>
                 )}
-            </div>            
+            </div>
         </div>
     );
 };

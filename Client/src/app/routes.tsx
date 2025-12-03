@@ -6,7 +6,7 @@ import RegisterPage from "../presentation/pages/RegisterPage";
 export default function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<LandingPage />} />
+      <Route path="/" element={<LandingPage onStartChat={() => window.location.href = '/chat'} />} />
       <Route path="/chat" element={<ChatbotPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />

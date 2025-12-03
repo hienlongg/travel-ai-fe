@@ -10,8 +10,7 @@ const socialImages = [
 
 const hashtags = [
   "#traveldifferently",
-  "#mindtriptrip",
-  "#mindtrip",
+  "#VoyAIage",
   "#traveltogether",
   "#travelyourway",
 ];

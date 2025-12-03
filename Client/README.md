@@ -1,73 +1,160 @@
-# React + TypeScript + Vite
+# VoyAIage Client 🌍✈️
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A modern, responsive web application for tourism consultation and travel planning, built with React, TypeScript, and Material-UI.
 
-Currently, two official plugins are available:
+## ✨ Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- **Interactive Tourism Consultation** - Get personalized travel recommendations
+- **Real-time Chat Interface** - Seamless communication with AI-powered travel advisors
+- **Responsive Design** - Beautiful UI that works on all devices
+- **Modern Tech Stack** - Built with the latest web technologies
 
-## React Compiler
+## 🚀 Quick Start
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Prerequisites
 
-## Expanding the ESLint configuration
+- Node.js 18+ and npm/yarn
+- Backend server running (see `../Server/README.md`)
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+### Installation
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+```bash
+# Navigate to client directory
+cd Client
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+# Install dependencies
+npm install
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+# Start development server
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+The application will be available at `http://localhost:5173`
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## 📦 Available Scripts
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Start development server with hot reload |
+| `npm run build` | Build for production |
+| `npm run preview` | Preview production build locally |
+| `npm run lint` | Run ESLint for code quality checks |
+
+## 🛠️ Tech Stack
+
+### Core
+- **React 18** - Modern UI library with hooks
+- **TypeScript** - Type-safe JavaScript
+- **Vite** - Lightning-fast build tool
+
+### UI Framework
+- **Material-UI (MUI)** - Comprehensive React component library
+- **Emotion** - CSS-in-JS styling
+- **Tailwind CSS v4** - Utility-first CSS framework
+- **Lucide React** - Beautiful icon library
+
+### Routing
+- **React Router v6** - Declarative routing for React
+
+### Development Tools
+- **ESLint** - Code linting and quality
+- **TypeScript ESLint** - TypeScript-specific linting rules
+
+## 📁 Project Structure
+
 ```
+Client/
+├── src/
+│   ├── assets/          # Static assets (images, fonts, etc.)
+│   ├── components/      # Reusable UI components
+│   ├── pages/          # Page components
+│   ├── hooks/          # Custom React hooks
+│   ├── utils/          # Utility functions
+│   ├── types/          # TypeScript type definitions
+│   ├── App.tsx         # Root application component
+│   └── main.tsx        # Application entry point
+├── public/             # Public static files
+├── index.html          # HTML template
+├── vite.config.ts      # Vite configuration
+└── tsconfig.json       # TypeScript configuration
+```
+
+## 🔧 Configuration
+
+### Environment Variables
+
+Create a `.env` file in the Client directory:
+
+```env
+VITE_API_URL=http://localhost:5000
+```
+
+### Connecting to Backend
+
+The client communicates with the backend API for authentication and data. Ensure the backend server is running before starting the client.
+
+**Backend API URL:** `http://localhost:5000` (development)
+
+## 🎨 Styling
+
+This project uses a combination of:
+- **Tailwind CSS** for utility-first styling
+- **Material-UI** for pre-built components
+- **Emotion** for component-level styling
+
+## 📱 Responsive Design (later)
+
+The application is fully responsive and optimized for:
+- Mobile devices (320px+)
+- Tablets (768px+)
+- Desktops (1024px+)
+- Large screens (1440px+)
+
+## 🧪 Development
+
+### Code Quality
+
+We use ESLint with TypeScript support to maintain code quality:
+
+```bash
+npm run lint
+```
+
+### Type Checking
+
+TypeScript is configured for strict type checking:
+
+```bash
+npx tsc --noEmit
+```
+
+## 🏗️ Building for Production
+
+```bash
+# Build optimized production bundle
+npm run build
+
+# Preview production build
+npm run preview
+```
+
+The production build will be output to the `dist/` directory.
+
+## 🔐 Authentication
+
+The client integrates with the backend authentication system:
+- Session-based authentication
+- Secure cookie handling
+- Automatic session persistence
+
+## 📄 License
+
+MIT License
+
+## 🤝 Contributing
+
+Contributions are welcome! Please feel free to submit a Pull Request.
+
+---
+
+**Note:** This is the frontend client for VoyAIage. For backend setup, see [`../Server/README.md`](../Server/README.md).
