@@ -23,10 +23,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     const checkAuth = async () => {
         try {
-            const response = await fetch('/api/auth/me');
+            const response = await fetch('/api/auth/me', {
+                credentials: 'include',
+            });
             if (response.ok) {
-                const data = await response.json();
-                setUser(data.user);
+                const text = await response.text();
+                const data = text ? JSON.parse(text) : {};
+                setUser(data.user || null);
             } else {
                 setUser(null);
             }
@@ -46,15 +49,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         const response = await fetch('/api/auth/login', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
             body: JSON.stringify({ Email: email, PlainPassword: plainPassword }),
         });
 
+        const text = await response.text();
+        const data = text ? JSON.parse(text) : {};
+
         if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.message || 'Login failed');
+            throw new Error(data.message || data.error || 'Login failed');
         }
 
-        const data = await response.json();
         setUser(data.user);
     };
 
@@ -62,21 +67,26 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         const response = await fetch('/api/auth/register', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
             body: JSON.stringify({ Email: email, PlainPassword: plainPassword, FullName: fullName }),
         });
 
+        const text = await response.text();
+        const data = text ? JSON.parse(text) : {};
+
         if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.message || 'Registration failed');
+            throw new Error(data.message || data.error || 'Registration failed');
         }
 
-        const data = await response.json();
         setUser(data.user);
     };
 
     const logout = async () => {
         try {
-            await fetch('/api/auth/logout', { method: 'POST' });
+            await fetch('/api/auth/logout', { 
+                method: 'POST',
+                credentials: 'include',
+            });
             setUser(null);
         } catch (error) {
             console.error('Logout failed:', error);
