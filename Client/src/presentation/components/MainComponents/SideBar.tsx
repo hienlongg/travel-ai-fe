@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react'; // 1. Import useEffect
+import React, { useState, useEffect } from 'react';
 import {
   MessageSquare, Search, Heart, Briefcase, Bell, Send, SquarePlus, ChevronLeft, ChevronRight
 } from 'lucide-react';
 
-import LoginModal from '../LoginPage/LoginModal'; 
-import RegisterModal from '../LoginPage/RegisterModal';
+// --- SỬA ĐƯỜNG DẪN IMPORT (Dùng tương đối cho an toàn) ---
+import LoginModal from '../Auth/LoginModal'; 
+import RegisterModal from '../Auth/RegisterModal';
 
 interface SidebarItemProps {
   icon: React.ReactElement;
@@ -40,6 +41,7 @@ const SidebarItem: React.FC<SidebarItemProps> = ({ icon, label, badgeCount, isAc
 
 
 interface SidebarProps {
+  // Prop này dùng để báo cho cha (TravelLogPage) biết có đang mở Modal không
   onModalChange?: (isOpen: boolean) => void;
 }
 
@@ -50,7 +52,8 @@ const Sidebar: React.FC<SidebarProps> = ({ onModalChange }) => {
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
 
-  // 3. Dùng useEffect để báo ra ngoài mỗi khi trạng thái modal thay đổi
+  // --- USE EFFECT QUAN TRỌNG ---
+  // Báo ra ngoài mỗi khi trạng thái modal thay đổi để TravelLogPage chỉnh z-index
   useEffect(() => {
     if (onModalChange) {
       // Nếu 1 trong 2 modal mở -> true, ngược lại -> false
@@ -103,7 +106,6 @@ const Sidebar: React.FC<SidebarProps> = ({ onModalChange }) => {
               <div className="flex flex-col min-w-0">
                 <span className="font-semibold text-gray-800 truncate">Traveler</span>
                 <div className="flex flex-wrap gap-x-2 gap-y-1 text-xs text-gray-600 mt-1">
-                  <span className="cursor-pointer hover:underline">Company</span><span>·</span><span className="cursor-pointer hover:underline">Privacy</span>
                 </div>
                 <span className="text-xs text-gray-400 mt-2">© 2025 TheAIage, Inc.</span>
               </div>
