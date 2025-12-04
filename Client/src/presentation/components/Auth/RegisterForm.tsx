@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import InputField from '../Auth/common/InputField';
 import Button from '../Auth/common/Button';
 import { useAuth } from '@/app/providers/AuthProvider';
@@ -10,17 +10,35 @@ interface RegisterFormProps {
 
 const RegisterForm = ({ onSwitchToLogin, onSuccess }: RegisterFormProps) => {
     const { register } = useAuth();
-    const [fullName, setFullName] = useState('');
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
+    const fullNameRef = useRef('');
+    const emailRef = useRef('');
+    const passwordRef = useRef('');
 
-    const handleSubmit = async () => {
+    const handleFullNameChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+        fullNameRef.current = e.target.value;
+    }, []);
+
+    const handleEmailChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+        emailRef.current = e.target.value;
+    }, []);
+
+    const handlePasswordChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+        passwordRef.current = e.target.value;
+    }, []);
+
+    const handleKeyPress = useCallback((e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === 'Enter' && !loading) {
+            handleSubmit();
+        }
+    }, [loading]);
+
+    const handleSubmit = useCallback(async () => {
         setError('');
         setLoading(true);
         try {
-            await register(email, password, fullName);
+            await register(emailRef.current, passwordRef.current, fullNameRef.current);
             // Call success callback if provided, otherwise switch to login or reload
             if (onSuccess)
                 onSuccess();
@@ -34,7 +52,7 @@ const RegisterForm = ({ onSwitchToLogin, onSuccess }: RegisterFormProps) => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [register, onSuccess, onSwitchToLogin]);
 
     return (
         <div className="w-full">
@@ -57,22 +75,25 @@ const RegisterForm = ({ onSwitchToLogin, onSuccess }: RegisterFormProps) => {
                 <InputField
                     type="text"
                     placeholder="Full Name"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
+                    defaultValue={fullNameRef.current}
+                    onChange={handleFullNameChange}
+                    onKeyPress={handleKeyPress}
                 />
 
                 <InputField
                     type="email"
                     placeholder="Email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    defaultValue={emailRef.current}
+                    onChange={handleEmailChange}
+                    onKeyPress={handleKeyPress}
                 />
 
                 <InputField
                     isPassword
                     placeholder="Password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    defaultValue={passwordRef.current}
+                    onChange={handlePasswordChange}
+                    onKeyPress={handleKeyPress}
                 />
 
                 <Button className="mt-2" onClick={handleSubmit} disabled={loading}>

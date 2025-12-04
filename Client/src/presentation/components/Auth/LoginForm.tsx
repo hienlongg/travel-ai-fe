@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import InputField from '../Auth/common/InputField';
 import Button from '../Auth/common/Button';
 import { useAuth } from '@/app/providers/AuthProvider';
@@ -10,16 +10,30 @@ interface LoginFormProps {
 
 const LoginForm = ({ onSwitchToRegister, onSuccess }: LoginFormProps) => {
     const { login } = useAuth();
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
+    const emailRef = useRef('');
+    const passwordRef = useRef('');
 
-    const handleSubmit = async () => {
+    const handleEmailChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+        emailRef.current = e.target.value;
+    }, []);
+
+    const handlePasswordChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+        passwordRef.current = e.target.value;
+    }, []);
+
+    const handleKeyPress = useCallback((e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === 'Enter' && !loading) {
+            handleSubmit();
+        }
+    }, [loading]);
+
+    const handleSubmit = useCallback(async () => {
         setError('');
         setLoading(true);
         try {
-            await login(email, password);
+            await login(emailRef.current, passwordRef.current);
             // Call success callback if provided, otherwise redirect to landing page
             if (onSuccess)
                 onSuccess();
@@ -31,7 +45,7 @@ const LoginForm = ({ onSwitchToRegister, onSuccess }: LoginFormProps) => {
         } finally {
             setLoading(false);
         }
-    };
+    }, [login, onSuccess]);
 
     return (
         <div className="w-full">
@@ -55,15 +69,17 @@ const LoginForm = ({ onSwitchToRegister, onSuccess }: LoginFormProps) => {
                 <InputField
                     type="email"
                     placeholder="Email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    defaultValue={emailRef.current}
+                    onChange={handleEmailChange}
+                    onKeyPress={handleKeyPress}
                 />
 
                 <InputField
                     isPassword
                     placeholder="Password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    defaultValue={passwordRef.current}
+                    onChange={handlePasswordChange}
+                    onKeyPress={handleKeyPress}
                 />
 
                 <Button className="mt-2" onClick={handleSubmit} disabled={loading}>

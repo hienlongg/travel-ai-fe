@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, type ReactNode, useCallback, useMemo } from 'react';
 
 interface User {
     UserID: string;
@@ -21,7 +21,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const [user, setUser] = useState<User | null>(null);
     const [loading, setLoading] = useState(true);
 
-    const checkAuth = async () => {
+    const checkAuth = useCallback(async () => {
         try {
             const response = await fetch('/api/auth/me', {
                 credentials: 'include',
@@ -39,18 +39,18 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
 
     useEffect(() => {
         checkAuth();
-    }, []);
+    }, [checkAuth]);
 
-    const login = async (email: string, plainPassword: string) => {
+    const login = useCallback(async (email: string, plainPassword: string) => {
         const response = await fetch('/api/auth/login', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
-            body: JSON.stringify({ Email: email, PlainPassword: plainPassword }),
+            body: JSON.stringify({ email: email, plain_password: plainPassword }),
         });
 
         const text = await response.text();
@@ -61,14 +61,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         }
 
         setUser(data.user);
-    };
+    }, []);
 
-    const register = async (email: string, plainPassword: string, fullName?: string) => {
+    const register = useCallback(async (email: string, plainPassword: string, fullName?: string) => {
         const response = await fetch('/api/auth/register', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
-            body: JSON.stringify({ Email: email, PlainPassword: plainPassword, FullName: fullName }),
+            body: JSON.stringify({ email: email, plain_password: plainPassword, full_name: fullName }),
         });
 
         const text = await response.text();
@@ -79,7 +79,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         }
 
         setUser(data.user);
-    };
+    }, []);
 
     const logout = async () => {
         try {
