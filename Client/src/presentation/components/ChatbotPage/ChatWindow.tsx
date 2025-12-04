@@ -7,17 +7,19 @@ interface Message {
   text: string;
   isUser: boolean;
   timestamp: string;
+  isStreaming?: boolean;
 }
 
 export function ChatWindow() {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: 1,
-      text: "Xin chào! Tôi là chatbot hỗ trợ. Bạn có thể hỏi tôi bất kỳ điều gì.",
+      text: "Xin chào! Tôi là chatbot du lịch VoyAIage. Hãy hỏi tôi về các địa điểm du lịch, lên kế hoạch chuyến đi, hoặc bất kỳ điều gì bạn muốn biết!",
       isUser: false,
       timestamp: getCurrentTime(),
     },
   ]);
+  const [isLoading, setIsLoading] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -34,31 +36,140 @@ export function ChatWindow() {
     });
   }
 
-  function getBotResponse(userMessage: string): string {
-    const lowerMessage = userMessage.toLowerCase().trim();
+  const sendMessageToAPI = async (messageText: string): Promise<void> => {
+    const botMessageId = Date.now() + 1;
+    
+    // Add empty bot message that will be streamed
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: botMessageId,
+        text: "",
+        isUser: false,
+        timestamp: getCurrentTime(),
+        isStreaming: true,
+      },
+    ]);
 
-    const responses: Record<string, string> = {
-      "xin chào": "Chào bạn, tôi là chatbot hỗ trợ!",
-      chào: "Chào bạn, tôi là chatbot hỗ trợ!",
-      hello: "Chào bạn, tôi là chatbot hỗ trợ!",
-      hi: "Chào bạn, tôi là chatbot hỗ trợ!",
-      "giờ hiện tại là gì":
-        "Chatbot chưa kết nối đồng hồ, nhưng bạn có thể xem trên thiết bị.",
-      "giờ hiện tại":
-        "Chatbot chưa kết nối đồng hồ, nhưng bạn có thể xem trên thiết bị.",
-      "mấy giờ":
-        "Chatbot chưa kết nối đồng hồ, nhưng bạn có thể xem trên thiết bị.",
-      "ai tạo ra bạn": "Tôi được xây dựng bởi nhóm phát triển dự án.",
-      "ai làm ra bạn": "Tôi được xây dựng bởi nhóm phát triển dự án.",
-    };
+    try {
+      const response = await fetch("/api/chat/message/stream", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({ message: messageText }),
+      });
 
-    return (
-      responses[lowerMessage] ||
-      "Xin lỗi, tôi chưa có câu trả lời cho câu hỏi này."
-    );
-  }
+      if (!response.ok) {
+        // If streaming fails, try non-streaming endpoint
+        const fallbackResponse = await fetch("/api/chat/message", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+          body: JSON.stringify({ message: messageText }),
+        });
 
-  const handleSendMessage = (messageText: string) => {
+        if (!fallbackResponse.ok) {
+          const errorData = await fallbackResponse.json();
+          throw new Error(errorData.error || "Failed to get response");
+        }
+
+        const data = await fallbackResponse.json();
+        setMessages((prev) =>
+          prev.map((msg) =>
+            msg.id === botMessageId
+              ? { ...msg, text: data.response, isStreaming: false }
+              : msg
+          )
+        );
+        return;
+      }
+
+      // Handle SSE streaming
+      const reader = response.body?.getReader();
+      const decoder = new TextDecoder();
+
+      if (!reader) {
+        throw new Error("No response body");
+      }
+
+      let accumulatedText = "";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        const chunk = decoder.decode(value, { stream: true });
+        const lines = chunk.split("\n");
+
+        for (const line of lines) {
+          if (line.startsWith("data: ")) {
+            try {
+              const data = JSON.parse(line.slice(6));
+              
+              if (data.token) {
+                accumulatedText += data.token;
+                setMessages((prev) =>
+                  prev.map((msg) =>
+                    msg.id === botMessageId
+                      ? { ...msg, text: accumulatedText }
+                      : msg
+                  )
+                );
+              }
+              
+              if (data.done) {
+                setMessages((prev) =>
+                  prev.map((msg) =>
+                    msg.id === botMessageId
+                      ? { ...msg, isStreaming: false }
+                      : msg
+                  )
+                );
+              }
+              
+              if (data.error) {
+                throw new Error(data.error);
+              }
+            } catch (parseError) {
+              // Skip invalid JSON lines
+              console.warn("Failed to parse SSE data:", line);
+            }
+          }
+        }
+      }
+
+      // Mark streaming as complete
+      setMessages((prev) =>
+        prev.map((msg) =>
+          msg.id === botMessageId ? { ...msg, isStreaming: false } : msg
+        )
+      );
+    } catch (error) {
+      console.error("Chat error:", error);
+      const errorMessage =
+        error instanceof Error ? error.message : "Đã xảy ra lỗi khi xử lý tin nhắn";
+      
+      setMessages((prev) =>
+        prev.map((msg) =>
+          msg.id === botMessageId
+            ? {
+                ...msg,
+                text: `❌ ${errorMessage}. Vui lòng thử lại sau.`,
+                isStreaming: false,
+              }
+            : msg
+        )
+      );
+    }
+  };
+
+  const handleSendMessage = async (messageText: string) => {
+    if (isLoading) return;
+
     // Add user message
     const userMessage: Message = {
       id: Date.now(),
@@ -68,18 +179,13 @@ export function ChatWindow() {
     };
 
     setMessages((prev) => [...prev, userMessage]);
+    setIsLoading(true);
 
-    // Simulate bot typing delay and add bot response
-    setTimeout(() => {
-      const botMessage: Message = {
-        id: Date.now() + 1,
-        text: getBotResponse(messageText),
-        isUser: false,
-        timestamp: getCurrentTime(),
-      };
-
-      setMessages((prev) => [...prev, botMessage]);
-    }, 800);
+    try {
+      await sendMessageToAPI(messageText);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -128,7 +234,7 @@ export function ChatWindow() {
       </div>
 
       {/* Input Bar */}
-      <InputBar onSendMessage={handleSendMessage} />
+      <InputBar onSendMessage={handleSendMessage} disabled={isLoading} />
     </div>
   );
 }
