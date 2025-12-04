@@ -189,7 +189,7 @@ export function ChatWindow() {
   };
 
   return (
-    <div className="w-full max-w-3xl h-[calc(100vh-4rem)] bg-white rounded-2xl shadow-sm border border-gray-200 flex flex-col overflow-hidden">
+    <div className="w-full h-[calc(100vh-4rem)] bg-white rounded-2xl shadow-sm border border-gray-200 flex flex-col overflow-hidden">
       {/* Header */}
       <div className="bg-white px-6 py-4 flex items-center justify-between border-b border-gray-200">
         <div className="flex items-center gap-2">
