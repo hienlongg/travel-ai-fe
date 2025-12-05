@@ -1,24 +1,23 @@
 import { useState, useRef } from "react";
 
 interface InputBarProps {
-  onSendMessage: (message: string, imageUrl?: string) => void;
+  onSendMessage: (message: string, imageFile?: File) => void;
   disabled?: boolean;
 }
 
 export function InputBar({ onSendMessage, disabled = false }: InputBarProps) {
   const [inputValue, setInputValue] = useState("");
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
-  const [imageUrl, setImageUrl] = useState<string | null>(null);
-  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [selectedImageFile, setSelectedImageFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if ((inputValue.trim() || imageUrl) && !disabled && !isUploadingImage) {
-      onSendMessage(inputValue, imageUrl || undefined);
+    if ((inputValue.trim() || selectedImageFile) && !disabled) {
+      onSendMessage(inputValue, selectedImageFile || undefined);
       setInputValue("");
       setSelectedImage(null);
-      setImageUrl(null);
+      setSelectedImageFile(null);
     }
   };
 
@@ -29,7 +28,7 @@ export function InputBar({ onSendMessage, disabled = false }: InputBarProps) {
     }
   };
 
-  const handleImageSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       // Show preview
@@ -38,32 +37,9 @@ export function InputBar({ onSendMessage, disabled = false }: InputBarProps) {
         setSelectedImage(event.target?.result as string);
       };
       reader.readAsDataURL(file);
-
-      // Upload image to server
-      setIsUploadingImage(true);
-      try {
-        const formData = new FormData();
-        formData.append("file", file);
-
-        const response = await fetch("/api/upload/image", {
-          method: "POST",
-          credentials: "include",
-          body: formData,
-        });
-
-        if (!response.ok) {
-          throw new Error("Image upload failed");
-        }
-
-        const data = await response.json();
-        setImageUrl(data.url);
-      } catch (error) {
-        console.error("Image upload error:", error);
-        alert("Failed to upload image. Please try again.");
-        setSelectedImage(null);
-      } finally {
-        setIsUploadingImage(false);
-      }
+      
+      // Store the file to be uploaded on send
+      setSelectedImageFile(file);
     }
   };
 
@@ -73,7 +49,7 @@ export function InputBar({ onSendMessage, disabled = false }: InputBarProps) {
 
   const removeImage = () => {
     setSelectedImage(null);
-    setImageUrl(null);
+    setSelectedImageFile(null);
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
@@ -92,10 +68,10 @@ export function InputBar({ onSendMessage, disabled = false }: InputBarProps) {
           <button
             type="button"
             onClick={removeImage}
-            disabled={isUploadingImage}
+            disabled={disabled}
             className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center hover:bg-red-600 transition-colors disabled:opacity-50"
           >
-            {isUploadingImage ? "⏳" : "×"}
+            ×
           </button>
         </div>
       )}
@@ -128,7 +104,7 @@ export function InputBar({ onSendMessage, disabled = false }: InputBarProps) {
           onChange={(e) => setInputValue(e.target.value)}
           onKeyPress={handleKeyPress}
           placeholder="Ask anything"
-          disabled={isUploadingImage}
+          disabled={disabled}
           className="flex-1 bg-transparent focus:outline-none text-gray-900 placeholder:text-gray-400 disabled:opacity-50"
         />
 
@@ -138,7 +114,7 @@ export function InputBar({ onSendMessage, disabled = false }: InputBarProps) {
           <button
             type="button"
             onClick={handleImageClick}
-            disabled={isUploadingImage}
+            disabled={disabled}
             className="p-2 text-gray-600 hover:text-gray-900 transition-colors disabled:opacity-50"
           >
             <svg
@@ -162,14 +138,14 @@ export function InputBar({ onSendMessage, disabled = false }: InputBarProps) {
             type="file"
             accept="image/*"
             onChange={handleImageSelect}
-            disabled={isUploadingImage}
+            disabled={disabled}
             className="hidden"
           />
 
           {/* Send Button */}
           <button
             type="submit"
-            disabled={(!inputValue.trim() && !imageUrl) || disabled || isUploadingImage}
+            disabled={(!inputValue.trim() && !selectedImageFile) || disabled}
             className="text-gray-500 hover:text-gray-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
           >
             <svg

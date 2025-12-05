@@ -37,7 +37,7 @@ export function ChatWindow() {
     });
   }
 
-  const sendMessageToAPI = async (messageText: string, imageUrl?: string): Promise<void> => {
+  const sendMessageToAPI = async (messageText: string, imageFile?: File): Promise<void> => {
     const botMessageId = Date.now() + 1;
     
     // Add empty bot message that will be streamed
@@ -53,6 +53,26 @@ export function ChatWindow() {
     ]);
 
     try {
+      // Upload image if provided
+      let imageUrl: string | undefined;
+      if (imageFile) {
+        const formData = new FormData();
+        formData.append("file", imageFile);
+
+        const uploadResponse = await fetch("/api/upload/image", {
+          method: "POST",
+          credentials: "include",
+          body: formData,
+        });
+
+        if (!uploadResponse.ok) {
+          throw new Error("Image upload failed");
+        }
+
+        const uploadData = await uploadResponse.json();
+        imageUrl = uploadData.url;
+      }
+
       const payload: any = { message: messageText };
       if (imageUrl) {
         payload.imageUrl = imageUrl;
@@ -178,8 +198,14 @@ export function ChatWindow() {
     }
   };
 
-  const handleSendMessage = async (messageText: string, imageUrl?: string) => {
+  const handleSendMessage = async (messageText: string, imageFile?: File) => {
     if (isLoading) return;
+
+    // Create preview URL for immediate display
+    let imageUrl: string | undefined;
+    if (imageFile) {
+      imageUrl = URL.createObjectURL(imageFile);
+    }
 
     // Add user message
     const userMessage: Message = {
@@ -194,7 +220,7 @@ export function ChatWindow() {
     setIsLoading(true);
 
     try {
-      await sendMessageToAPI(messageText, imageUrl);
+      await sendMessageToAPI(messageText, imageFile);
     } finally {
       setIsLoading(false);
     }
