@@ -70,7 +70,8 @@ export function ChatWindow() {
         }
 
         const uploadData = await uploadResponse.json();
-        imageUrl = uploadData.url;
+        // Use the filename returned to construct the image URL
+        imageUrl = `/api/upload/image/${uploadData.filename}`;
       }
 
       const payload: any = { message: messageText };
