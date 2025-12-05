@@ -5,12 +5,14 @@ interface MessageBubbleProps {
   message: string;
   isUser: boolean;
   timestamp: string;
+  imageUrl?: string;
 }
 
 export function MessageBubble({
   message,
   isUser,
   timestamp,
+  imageUrl,
 }: MessageBubbleProps) {
   return (
     <div
@@ -33,6 +35,13 @@ export function MessageBubble({
 
       {/* Message Content */}
       <div className="flex flex-col max-w-[calc(100%-4rem)]">
+        {imageUrl && (
+          <img
+            src={imageUrl}
+            alt="User attachment"
+            className="max-w-xs max-h-48 rounded-lg mb-2 border border-gray-200"
+          />
+        )}
         <div className={`px-0 py-1 ${isUser ? "" : ""}`}>
           {isUser ? (
             <p className="text-gray-900 break-words">{message}</p>

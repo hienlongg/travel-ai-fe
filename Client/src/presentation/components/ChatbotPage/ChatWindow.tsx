@@ -8,6 +8,7 @@ interface Message {
   isUser: boolean;
   timestamp: string;
   isStreaming?: boolean;
+  imageUrl?: string; // URL of the uploaded image
 }
 
 export function ChatWindow() {
@@ -36,7 +37,7 @@ export function ChatWindow() {
     });
   }
 
-  const sendMessageToAPI = async (messageText: string): Promise<void> => {
+  const sendMessageToAPI = async (messageText: string, imageUrl?: string): Promise<void> => {
     const botMessageId = Date.now() + 1;
     
     // Add empty bot message that will be streamed
@@ -52,24 +53,34 @@ export function ChatWindow() {
     ]);
 
     try {
+      const payload: any = { message: messageText };
+      if (imageUrl) {
+        payload.imageUrl = imageUrl;
+      }
+
       const response = await fetch("/api/chat/message/stream", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         credentials: "include",
-        body: JSON.stringify({ message: messageText }),
+        body: JSON.stringify(payload),
       });
 
       if (!response.ok) {
         // If streaming fails, try non-streaming endpoint
+        const fallbackPayload: any = { message: messageText };
+        if (imageUrl) {
+          fallbackPayload.imageUrl = imageUrl;
+        }
+
         const fallbackResponse = await fetch("/api/chat/message", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
           credentials: "include",
-          body: JSON.stringify({ message: messageText }),
+          body: JSON.stringify(fallbackPayload),
         });
 
         if (!fallbackResponse.ok) {
@@ -167,7 +178,7 @@ export function ChatWindow() {
     }
   };
 
-  const handleSendMessage = async (messageText: string) => {
+  const handleSendMessage = async (messageText: string, imageUrl?: string) => {
     if (isLoading) return;
 
     // Add user message
@@ -176,13 +187,14 @@ export function ChatWindow() {
       text: messageText,
       isUser: true,
       timestamp: getCurrentTime(),
+      imageUrl: imageUrl,
     };
 
     setMessages((prev) => [...prev, userMessage]);
     setIsLoading(true);
 
     try {
-      await sendMessageToAPI(messageText);
+      await sendMessageToAPI(messageText, imageUrl);
     } finally {
       setIsLoading(false);
     }
@@ -227,6 +239,7 @@ export function ChatWindow() {
               message={message.text}
               isUser={message.isUser}
               timestamp={message.timestamp}
+              imageUrl={message.imageUrl}
             />
           ))}
           <div ref={messagesEndRef} />
