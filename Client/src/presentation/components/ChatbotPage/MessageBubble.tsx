@@ -1,3 +1,6 @@
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+
 interface MessageBubbleProps {
   message: string;
   isUser: boolean;
@@ -31,7 +34,15 @@ export function MessageBubble({
       {/* Message Content */}
       <div className="flex flex-col max-w-[calc(100%-4rem)]">
         <div className={`px-0 py-1 ${isUser ? "" : ""}`}>
-          <p className="text-gray-900 break-words">{message}</p>
+          {isUser ? (
+            <p className="text-gray-900 break-words">{message}</p>
+          ) : (
+            <div className="text-gray-900 break-words prose prose-sm max-w-none prose-p:my-1 prose-ul:my-1 prose-ol:my-1 prose-li:my-0 prose-headings:my-2 prose-pre:bg-gray-100 prose-pre:p-3 prose-pre:rounded-lg prose-code:bg-gray-100 prose-code:px-1 prose-code:py-0.5 prose-code:rounded prose-code:text-sm prose-a:text-blue-600 prose-a:no-underline hover:prose-a:underline">
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                {message}
+              </ReactMarkdown>
+            </div>
+          )}
         </div>
         <span className="text-xs text-gray-400 mt-1">{timestamp}</span>
       </div>

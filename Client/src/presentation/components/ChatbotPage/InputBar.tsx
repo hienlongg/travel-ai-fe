@@ -2,14 +2,15 @@ import { useState } from "react";
 
 interface InputBarProps {
   onSendMessage: (message: string) => void;
+  disabled?: boolean;
 }
 
-export function InputBar({ onSendMessage }: InputBarProps) {
+export function InputBar({ onSendMessage, disabled = false }: InputBarProps) {
   const [inputValue, setInputValue] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (inputValue.trim()) {
+    if (inputValue.trim() && !disabled) {
       onSendMessage(inputValue);
       setInputValue("");
     }
@@ -113,7 +114,7 @@ export function InputBar({ onSendMessage }: InputBarProps) {
           </button>
           <button
             type="submit"
-            disabled={!inputValue.trim()}
+            disabled={!inputValue.trim() || disabled}
             className="text-gray-500 hover:text-gray-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
           >
             <svg

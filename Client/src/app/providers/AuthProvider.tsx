@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, type ReactNode, useCallback, useMemo } from 'react';
 
 interface User {
     UserID: string;
@@ -21,12 +21,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const [user, setUser] = useState<User | null>(null);
     const [loading, setLoading] = useState(true);
 
-    const checkAuth = async () => {
+    const checkAuth = useCallback(async () => {
         try {
-            const response = await fetch('/api/auth/me');
+            const response = await fetch('/api/auth/me', {
+                credentials: 'include',
+            });
             if (response.ok) {
-                const data = await response.json();
-                setUser(data.user);
+                const text = await response.text();
+                const data = text ? JSON.parse(text) : {};
+                setUser(data.user || null);
             } else {
                 setUser(null);
             }
@@ -36,47 +39,54 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
 
     useEffect(() => {
         checkAuth();
-    }, []);
+    }, [checkAuth]);
 
-    const login = async (email: string, plainPassword: string) => {
+    const login = useCallback(async (email: string, plainPassword: string) => {
         const response = await fetch('/api/auth/login', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ Email: email, PlainPassword: plainPassword }),
+            credentials: 'include',
+            body: JSON.stringify({ email: email, plain_password: plainPassword }),
         });
 
+        const text = await response.text();
+        const data = text ? JSON.parse(text) : {};
+
         if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.message || 'Login failed');
+            throw new Error(data.message || data.error || 'Login failed');
         }
 
-        const data = await response.json();
         setUser(data.user);
-    };
+    }, []);
 
-    const register = async (email: string, plainPassword: string, fullName?: string) => {
+    const register = useCallback(async (email: string, plainPassword: string, fullName?: string) => {
         const response = await fetch('/api/auth/register', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ Email: email, PlainPassword: plainPassword, FullName: fullName }),
+            credentials: 'include',
+            body: JSON.stringify({ email: email, plain_password: plainPassword, full_name: fullName }),
         });
 
+        const text = await response.text();
+        const data = text ? JSON.parse(text) : {};
+
         if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.message || 'Registration failed');
+            throw new Error(data.message || data.error || 'Registration failed');
         }
 
-        const data = await response.json();
         setUser(data.user);
-    };
+    }, []);
 
     const logout = async () => {
         try {
-            await fetch('/api/auth/logout', { method: 'POST' });
+            await fetch('/api/auth/logout', { 
+                method: 'POST',
+                credentials: 'include',
+            });
             setUser(null);
         } catch (error) {
             console.error('Logout failed:', error);
