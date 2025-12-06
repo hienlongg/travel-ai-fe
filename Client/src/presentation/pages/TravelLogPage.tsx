@@ -1,7 +1,7 @@
 import { useState } from "react";
-import Sidebar from "../components/MainComponents/SideBar"; 
+import Sidebar from "../components/Common/SideBar";
 import TravelLog from "../components/TravelLogPage/TravelLog";
-import MapView from "../components/TravelLogPage/MapView"; 
+import MapView from "../components/TravelLogPage/MapView";
 import { INITIAL_DATA, type LocationItem } from "../../data/TravelLogPage/travelData";
 
 export default function TravelLogPage() {
@@ -25,29 +25,29 @@ export default function TravelLogPage() {
 
   return (
     <div className="flex h-screen w-full bg-white relative overflow-hidden">
-      
+
       {/* 1. SIDEBAR */}
       <div className="shrink-0 h-full relative z-[2000]">
-        <Sidebar onModalChange={setIsSidebarModalOpen} /> 
+        <Sidebar onModalChange={setIsSidebarModalOpen} />
       </div>
 
       {/* 2. LIST (Giữa) */}
-    
+
       <div className="flex-1 bg-gray-50 p-6 overflow-y-auto flex justify-center items-start">
-         <TravelLog 
-            isParentModalOpen={isSidebarModalOpen}
-            locations={locations}
-            onDelete={handleDelete}
-            onToggleFavorite={handleToggleFavorite}
-            onAddImages={handleAddImages}
-            onAddNewLocation={handleAddNewLocation}
-         />
+        <TravelLog
+          isParentModalOpen={isSidebarModalOpen}
+          locations={locations}
+          onDelete={handleDelete}
+          onToggleFavorite={handleToggleFavorite}
+          onAddImages={handleAddImages}
+          onAddNewLocation={handleAddNewLocation}
+        />
       </div>
 
       {/* 3. MAP (Phải) */}
-    
+
       <div className="flex-1 h-full relative z-0 min-w-0 bg-gray-100 rounded-4xl  overflow-hidden">
-         <MapView locations={locations} />
+        <MapView locations={locations} />
       </div>
 
     </div>

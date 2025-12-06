@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
-import { MessageBubble } from "../ChatbotPage/MessageBubble.tsx";
-import { InputBar } from "../ChatbotPage/InputBar.tsx";
+import { MessageBubble } from "../ChatbotPage/MessageBubble";
+import { InputBar } from "../ChatbotPage/InputBar";
+import { type BackendLocation } from "../../../types/location";
 
 interface Message {
   id: number;
@@ -10,7 +11,20 @@ interface Message {
   isStreaming?: boolean;
 }
 
-export function ChatWindow() {
+interface ChatWindowProps {
+  onLocationUpdate?: (location: string, locations?: BackendLocation[]) => void;
+}
+
+export function ChatWindow({ onLocationUpdate }: ChatWindowProps) {
+  // helper được hoisted nên dùng trước cũng OK
+  function getCurrentTime() {
+    const now = new Date();
+    return now.toLocaleTimeString("vi-VN", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  }
+
   const [messages, setMessages] = useState<Message[]>([
     {
       id: 1,
@@ -28,17 +42,9 @@ export function ChatWindow() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  function getCurrentTime() {
-    const now = new Date();
-    return now.toLocaleTimeString("vi-VN", {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  }
-
   const sendMessageToAPI = async (messageText: string): Promise<void> => {
     const botMessageId = Date.now() + 1;
-    
+
     // Add empty bot message that will be streamed
     setMessages((prev) => [
       ...prev,
@@ -61,8 +67,8 @@ export function ChatWindow() {
         body: JSON.stringify({ message: messageText }),
       });
 
+      // Nếu stream lỗi → fallback non-stream
       if (!response.ok) {
-        // If streaming fails, try non-streaming endpoint
         const fallbackResponse = await fetch("/api/chat/message", {
           method: "POST",
           headers: {
@@ -78,6 +84,7 @@ export function ChatWindow() {
         }
 
         const data = await fallbackResponse.json();
+
         setMessages((prev) =>
           prev.map((msg) =>
             msg.id === botMessageId
@@ -85,6 +92,16 @@ export function ChatWindow() {
               : msg
           )
         );
+
+        // ✅ đọc locations từ root
+        if (
+          data.locations &&
+          Array.isArray(data.locations) &&
+          onLocationUpdate
+        ) {
+          console.log("Non-stream locations:", data.locations);
+          onLocationUpdate("", data.locations);
+        }
         return;
       }
 
@@ -106,43 +123,52 @@ export function ChatWindow() {
         const lines = chunk.split("\n");
 
         for (const line of lines) {
-          if (line.startsWith("data: ")) {
-            try {
-              const data = JSON.parse(line.slice(6));
-              
-              if (data.token) {
-                accumulatedText += data.token;
-                setMessages((prev) =>
-                  prev.map((msg) =>
-                    msg.id === botMessageId
-                      ? { ...msg, text: accumulatedText }
-                      : msg
-                  )
-                );
-              }
-              
-              if (data.done) {
-                setMessages((prev) =>
-                  prev.map((msg) =>
-                    msg.id === botMessageId
-                      ? { ...msg, isStreaming: false }
-                      : msg
-                  )
-                );
-              }
-              
-              if (data.error) {
-                throw new Error(data.error);
-              }
-            } catch (parseError) {
-              // Skip invalid JSON lines
-              console.warn("Failed to parse SSE data:", line);
+          if (!line.startsWith("data: ")) continue;
+
+          try {
+            const data = JSON.parse(line.slice(6));
+
+            if (data.token) {
+              accumulatedText += data.token;
+              setMessages((prev) =>
+                prev.map((msg) =>
+                  msg.id === botMessageId
+                    ? { ...msg, text: accumulatedText }
+                    : msg
+                )
+              );
             }
+
+            if (data.done) {
+              setMessages((prev) =>
+                prev.map((msg) =>
+                  msg.id === botMessageId
+                    ? { ...msg, isStreaming: false }
+                    : msg
+                )
+              );
+
+              // ✅ đọc locations từ event cuối
+              if (
+                data.locations &&
+                Array.isArray(data.locations) &&
+                onLocationUpdate
+              ) {
+                console.log("Stream locations:", data.locations);
+                onLocationUpdate("", data.locations);
+              }
+            }
+
+            if (data.error) {
+              throw new Error(data.error);
+            }
+          } catch (parseError) {
+            console.warn("Failed to parse SSE data:", line);
           }
         }
       }
 
-      // Mark streaming as complete
+      // Mark streaming as complete (phòng trường hợp done không bắn)
       setMessages((prev) =>
         prev.map((msg) =>
           msg.id === botMessageId ? { ...msg, isStreaming: false } : msg
@@ -152,7 +178,7 @@ export function ChatWindow() {
       console.error("Chat error:", error);
       const errorMessage =
         error instanceof Error ? error.message : "Đã xảy ra lỗi khi xử lý tin nhắn";
-      
+
       setMessages((prev) =>
         prev.map((msg) =>
           msg.id === botMessageId
@@ -194,27 +220,6 @@ export function ChatWindow() {
       <div className="bg-white px-6 py-4 flex items-center justify-between border-b border-gray-200">
         <div className="flex items-center gap-2">
           <h1 className="text-gray-900">Trip Planning Assistance</h1>
-          <svg
-            className="w-4 h-4 text-gray-500"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M19 9l-7 7-7-7"
-            />
-          </svg>
-        </div>
-        <div className="flex gap-4">
-          <button className="text-gray-500 hover:text-gray-900 transition-colors">
-            Where
-          </button>
-          <button className="text-gray-500 hover:text-gray-900 transition-colors">
-            When
-          </button>
         </div>
       </div>
 
@@ -227,6 +232,7 @@ export function ChatWindow() {
               message={message.text}
               isUser={message.isUser}
               timestamp={message.timestamp}
+              isStreaming={message.isStreaming}
             />
           ))}
           <div ref={messagesEndRef} />
