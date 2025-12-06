@@ -5,24 +5,27 @@ interface MessageBubbleProps {
   message: string;
   isUser: boolean;
   timestamp: string;
+  isStreaming?: boolean;
 }
 
 export function MessageBubble({
   message,
   isUser,
   timestamp,
+  isStreaming = false,
 }: MessageBubbleProps) {
   return (
     <div
-      className={`flex ${
-        isUser ? "justify-start" : "justify-start"
-      } mb-6 gap-3`}
+      className={`flex ${isUser ? "justify-start" : "justify-start"
+        } mb-6 gap-3`}
     >
       {/* Avatar */}
       <div
-        className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${
-          isUser ? "bg-teal-200" : "bg-black"
-        }`}
+        className={`w-10 h-10 rounded-full flex 
+                    items-center justify-center 
+                    flex-shrink-0 
+                    ${isUser ? "bg-teal-200" : "bg-black"
+          }`}
       >
         {isUser ? (
           <span className="text-lg">👤</span>
@@ -37,10 +40,26 @@ export function MessageBubble({
           {isUser ? (
             <p className="text-gray-900 break-words">{message}</p>
           ) : (
-            <div className="text-gray-900 break-words prose prose-sm max-w-none prose-p:my-1 prose-ul:my-1 prose-ol:my-1 prose-li:my-0 prose-headings:my-2 prose-pre:bg-gray-100 prose-pre:p-3 prose-pre:rounded-lg prose-code:bg-gray-100 prose-code:px-1 prose-code:py-0.5 prose-code:rounded prose-code:text-sm prose-a:text-blue-600 prose-a:no-underline hover:prose-a:underline">
+            <div className="text-gray-900 break-words prose 
+                            prose-sm max-w-none prose-p:my-1 
+                            prose-ul:my-1 prose-ol:my-1 
+                            prose-li:my-0 prose-headings:my-2 
+                            prose-pre:bg-gray-100 prose-pre:p-3 
+                            prose-pre:rounded-lg prose-code:bg-gray-100 
+                            prose-code:px-1 prose-code:py-0.5 
+                            prose-code:rounded prose-code:text-sm 
+                            prose-a:text-blue-600 prose-a:no-underline 
+                            hover:prose-a:underline">
               <ReactMarkdown remarkPlugins={[remarkGfm]}>
                 {message}
               </ReactMarkdown>
+              {isStreaming && !message && (
+                <div className="flex items-center gap-1 text-gray-400">
+                  <span className="animate-bounce" style={{ animationDelay: '0ms' }}>.</span>
+                  <span className="animate-bounce" style={{ animationDelay: '150ms' }}>.</span>
+                  <span className="animate-bounce" style={{ animationDelay: '300ms' }}>.</span>
+                </div>
+              )}
             </div>
           )}
         </div>
