@@ -12,13 +12,8 @@ const RegisterForm = ({ onSwitchToLogin, onSuccess }: RegisterFormProps) => {
     const { register } = useAuth();
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
-    const fullNameRef = useRef('');
     const emailRef = useRef('');
     const passwordRef = useRef('');
-
-    const handleFullNameChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-        fullNameRef.current = e.target.value;
-    }, []);
 
     const handleEmailChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
         emailRef.current = e.target.value;
@@ -38,7 +33,7 @@ const RegisterForm = ({ onSwitchToLogin, onSuccess }: RegisterFormProps) => {
         setError('');
         setLoading(true);
         try {
-            await register(emailRef.current, passwordRef.current, fullNameRef.current);
+            await register(emailRef.current, passwordRef.current);
             // Call success callback if provided, otherwise switch to login or reload
             if (onSuccess)
                 onSuccess();
@@ -46,7 +41,7 @@ const RegisterForm = ({ onSwitchToLogin, onSuccess }: RegisterFormProps) => {
                 onSwitchToLogin();
             else
                 window.location.href = '/login';
-            
+
         } catch (err: any) {
             setError(err.message || 'Registration failed');
         } finally {
@@ -71,14 +66,6 @@ const RegisterForm = ({ onSwitchToLogin, onSuccess }: RegisterFormProps) => {
             {/* Form Register */}
             <div className="mt-8 space-y-4">
                 {error && <div className="text-red-500 text-sm">{error}</div>}
-
-                <InputField
-                    type="text"
-                    placeholder="Full Name"
-                    defaultValue={fullNameRef.current}
-                    onChange={handleFullNameChange}
-                    onKeyPress={handleKeyPress}
-                />
 
                 <InputField
                     type="email"
