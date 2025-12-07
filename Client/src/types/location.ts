@@ -26,3 +26,29 @@ export interface ChatResponse {
     allow_revisit: boolean;
   };
 }
+
+export interface TravelLogLocation {
+  slug: string;
+  name: string;
+  address: string;
+  lat: number;
+  lng: number;
+  description?: string | null;
+  imageUrl?: string | null;
+  source: string;
+  visitedAt?: string;
+}
+
+export interface TravelLogGetResponse {
+  success: boolean;
+  userId?: string;
+  visitedCount: number;
+  locations: TravelLogLocation[];
+}
+
+export interface TravelLogAddVisitedResponse {
+  success: boolean;
+  location?: TravelLogLocation;
+  visitedCount?: number;
+  error?: string;
+}

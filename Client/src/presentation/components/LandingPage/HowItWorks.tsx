@@ -108,13 +108,6 @@ export function HowItWorks() {
               experiences that interest you or take our quiz to determine your
               travel style.
             </p>
-            
-            <div className="flex items-center gap-4">
-               <button className="group flex items-center gap-2 px-6 py-3 bg-slate-900 text-white rounded-full font-medium hover:bg-black transition-all hover:shadow-lg hover:-translate-y-0.5">
-                 Take the quiz
-                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-               </button>
-            </div>
           </div>
 
           {/* Right side - Interest bubbles with image */}

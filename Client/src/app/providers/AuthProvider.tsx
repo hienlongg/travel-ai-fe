@@ -10,7 +10,7 @@ interface AuthContextType {
     user: User | null;
     loading: boolean;
     login: (email: string, plainPassword: string) => Promise<void>;
-    register: (email: string, plainPassword: string, fullName?: string) => Promise<void>;
+    register: (email: string, plainPassword: string) => Promise<void>;
     logout: () => Promise<void>;
     checkAuth: () => Promise<void>;
 }
@@ -63,12 +63,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setUser(data.user);
     }, []);
 
-    const register = useCallback(async (email: string, plainPassword: string, fullName?: string) => {
+    const register = useCallback(async (email: string, plainPassword: string) => {
         const response = await fetch('/api/auth/register', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
-            body: JSON.stringify({ email: email, plain_password: plainPassword, full_name: fullName }),
+            body: JSON.stringify({ email: email, plain_password: plainPassword }),
         });
 
         const text = await response.text();
@@ -83,7 +83,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     const logout = async () => {
         try {
-            await fetch('/api/auth/logout', { 
+            await fetch('/api/auth/logout', {
                 method: 'POST',
                 credentials: 'include',
             });
