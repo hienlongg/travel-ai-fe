@@ -9,6 +9,7 @@ interface Message {
   isUser: boolean;
   timestamp: string;
   isStreaming?: boolean;
+  imageUrl?: string; // URL of the uploaded image
 }
 
 interface ChatWindowProps {
@@ -42,7 +43,15 @@ export function ChatWindow({ onLocationUpdate }: ChatWindowProps) {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  const sendMessageToAPI = async (messageText: string): Promise<void> => {
+  function getCurrentTime() {
+    const now = new Date();
+    return now.toLocaleTimeString("vi-VN", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  }
+
+  const sendMessageToAPI = async (messageText: string, imageFile?: File): Promise<void> => {
     const botMessageId = Date.now() + 1;
 
     // Add empty bot message that will be streamed
@@ -58,24 +67,56 @@ export function ChatWindow({ onLocationUpdate }: ChatWindowProps) {
     ]);
 
     try {
+      // Upload image if provided
+      let imageUrl: string | undefined;
+      if (imageFile) {
+        const formData = new FormData();
+        formData.append("file", imageFile);
+
+        const uploadResponse = await fetch("/api/upload/image", {
+          method: "POST",
+          credentials: "include",
+          body: formData,
+        });
+
+        if (!uploadResponse.ok) {
+          throw new Error("Image upload failed");
+        }
+
+        const uploadData = await uploadResponse.json();
+        // Use the filename returned to construct the image URL
+        imageUrl = `/api/upload/image/${uploadData.filename}`;
+      }
+
+      const payload: any = { message: messageText };
+      if (imageUrl) {
+        payload.imageUrl = imageUrl;
+      }
+
       const response = await fetch("/api/chat/message/stream", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         credentials: "include",
-        body: JSON.stringify({ message: messageText }),
+        body: JSON.stringify(payload),
       });
 
       // Nếu stream lỗi → fallback non-stream
       if (!response.ok) {
+        // If streaming fails, try non-streaming endpoint
+        const fallbackPayload: any = { message: messageText };
+        if (imageUrl) {
+          fallbackPayload.imageUrl = imageUrl;
+        }
+
         const fallbackResponse = await fetch("/api/chat/message", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
           credentials: "include",
-          body: JSON.stringify({ message: messageText }),
+          body: JSON.stringify(fallbackPayload),
         });
 
         if (!fallbackResponse.ok) {
@@ -193,8 +234,14 @@ export function ChatWindow({ onLocationUpdate }: ChatWindowProps) {
     }
   };
 
-  const handleSendMessage = async (messageText: string) => {
+  const handleSendMessage = async (messageText: string, imageFile?: File) => {
     if (isLoading) return;
+
+    // Create preview URL for immediate display
+    let imageUrl: string | undefined;
+    if (imageFile) {
+      imageUrl = URL.createObjectURL(imageFile);
+    }
 
     // Add user message
     const userMessage: Message = {
@@ -202,13 +249,14 @@ export function ChatWindow({ onLocationUpdate }: ChatWindowProps) {
       text: messageText,
       isUser: true,
       timestamp: getCurrentTime(),
+      imageUrl: imageUrl,
     };
 
     setMessages((prev) => [...prev, userMessage]);
     setIsLoading(true);
 
     try {
-      await sendMessageToAPI(messageText);
+      await sendMessageToAPI(messageText, imageFile);
     } finally {
       setIsLoading(false);
     }
@@ -232,6 +280,7 @@ export function ChatWindow({ onLocationUpdate }: ChatWindowProps) {
               message={message.text}
               isUser={message.isUser}
               timestamp={message.timestamp}
+              imageUrl={message.imageUrl}
               isStreaming={message.isStreaming}
             />
           ))}
