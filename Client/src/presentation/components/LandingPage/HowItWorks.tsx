@@ -68,7 +68,7 @@ const interests = [
 
 export function HowItWorks() {
   return (
-    <section className="py-24 relative overflow-hidden bg-slate-50/50">
+    <section className="py-16 md:py-24 relative overflow-hidden bg-slate-50/50">
       {/* Background Color Blocks */}
       <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none">
         {/* Top Right Block */}
@@ -82,34 +82,34 @@ export function HowItWorks() {
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]"></div>
       </div>
 
-      <div className="container mx-auto px-8 relative z-10">
-        <div className="text-center mb-20">
+      <div className="container mx-auto px-6 md:px-8 relative z-10">
+        <div className="text-center mb-12 md:mb-20">
           <div className="inline-block mb-4">
             <span className="px-4 py-1.5 rounded-full bg-white border border-orange-100 text-orange-700 text-xs font-medium tracking-wide uppercase shadow-sm">
               Process
             </span>
           </div>
-          <h2 className="text-slate-900 mb-4 text-5xl font-bold tracking-tight font-display">
+          <h2 className="text-slate-900 mb-4 text-3xl md:text-5xl font-bold tracking-tight font-display">
             How it Works
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center max-w-6xl mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center max-w-6xl mx-auto">
           {/* Left side - Text */}
-          <div className="relative bg-white/60 backdrop-blur-sm p-8 rounded-3xl border border-white/50 shadow-sm">
-            <h3 className="text-slate-900 mb-6 text-4xl leading-tight font-bold">
+          <div className="relative bg-white/60 backdrop-blur-sm p-6 md:p-8 rounded-3xl border border-white/50 shadow-sm text-center lg:text-left">
+            <h3 className="text-slate-900 mb-6 text-3xl md:text-4xl leading-tight font-bold">
               Start chatting
               <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-600 to-amber-600">with us.</span>
             </h3>
-            <p className="text-slate-600 leading-relaxed text-lg mb-8 font-light">
+            <p className="text-slate-600 leading-relaxed text-base md:text-lg mb-8 font-light">
               Ask us for suggestions for any destination or ask us for an entire
               itinerary. Be as specific as you can about the types of
               experiences that interest you or take our quiz to determine your
               travel style.
             </p>
             
-            <div className="flex items-center gap-4">
+            <div className="flex items-center justify-center lg:justify-start gap-4">
                <button className="group flex items-center gap-2 px-6 py-3 bg-slate-900 text-white rounded-full font-medium hover:bg-black transition-all hover:shadow-lg hover:-translate-y-0.5">
                  Take the quiz
                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
@@ -118,7 +118,7 @@ export function HowItWorks() {
           </div>
 
           {/* Right side - Interest bubbles with image */}
-          <div className="relative">
+          <div className="relative scale-75 md:scale-100 origin-center">
             {/* Center image placeholder */}
             <div className="relative z-20 w-48 h-48 rounded-full bg-white mx-auto mb-8 flex items-center justify-center overflow-hidden border-4 border-white shadow-2xl shadow-orange-900/10">
               <div className="absolute inset-0 bg-gradient-to-br from-orange-50 to-amber-50"></div>

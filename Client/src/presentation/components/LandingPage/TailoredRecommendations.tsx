@@ -41,26 +41,26 @@ const itineraryItems = [
 
 export function TailoredRecommendations() {
   return (
-    <section className="py-32 bg-white relative overflow-hidden">
+    <section className="py-16 md:py-32 bg-white relative overflow-hidden">
       {/* Background decoration */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]"></div>
 
-      <div className="container mx-auto px-8 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-32 items-start max-w-7xl mx-auto">
+      <div className="container mx-auto px-6 md:px-8 relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-32 items-start max-w-7xl mx-auto">
           {/* Left - Tailored recommendations */}
           <div className="relative">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gray-50 border border-gray-200 text-gray-900 text-xs font-medium mb-6">
               <Sparkles className="w-3 h-3" />
               AI Recognition
             </div>
-            <h2 className="text-slate-900 mb-6 text-4xl font-bold tracking-tight">
+            <h2 className="text-slate-900 mb-6 text-3xl md:text-4xl font-bold tracking-tight">
               Smart
               <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-gray-900 to-slate-700">
                 Place Recognition
               </span>
             </h2>
-            <p className="text-slate-600 text-lg leading-relaxed mb-12 font-light">
+            <p className="text-slate-600 text-base md:text-lg leading-relaxed mb-12 font-light">
               Upload a photo and we’ll instantly recognize the place or type of
               destination. Get a short, friendly description along with reasons
               why it’s worth visiting
@@ -121,14 +121,14 @@ export function TailoredRecommendations() {
               <Camera className="w-3 h-3" />
               Memories
             </div>
-            <h2 className="text-slate-900 mb-6 text-4xl font-bold tracking-tight">
+            <h2 className="text-slate-900 mb-6 text-3xl md:text-4xl font-bold tracking-tight">
               Travel Diary
               <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-slate-800 to-gray-900">
                 From Your Photos
               </span>
             </h2>
-            <p className="text-slate-600 text-lg leading-relaxed mb-12 font-light">
+            <p className="text-slate-600 text-base md:text-lg leading-relaxed mb-12 font-light">
               Upload your photo - we’ll generate a personalized travel diary
               entry based on the scene, mood, and location. Perfect for trip
               memories or social posts.
