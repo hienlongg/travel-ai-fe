@@ -43,14 +43,6 @@ export function ChatWindow({ onLocationUpdate }: ChatWindowProps) {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  function getCurrentTime() {
-    const now = new Date();
-    return now.toLocaleTimeString("vi-VN", {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  }
-
   const sendMessageToAPI = async (messageText: string, imageFile?: File): Promise<void> => {
     const botMessageId = Date.now() + 1;
 

@@ -2,7 +2,7 @@ import { useState, useRef, useCallback } from "react";
 import MapView from "../components/ChatbotPage/MapView";
 import { ChatWindow } from "../components/ChatbotPage/ChatWindow";
 import Sidebar from "../components/Common/SideBar";
-import { type SuggestedLocation } from "../../types/location";
+import { type SuggestedLocation, type BackendLocation } from "../../types/location";
 
 export default function ChatbotPage() {
   const [suggestedLocations, setSuggestedLocations] = useState<SuggestedLocation[]>([]);
@@ -11,9 +11,19 @@ export default function ChatbotPage() {
   const containerRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
 
-  const handleLocationUpdate = (_: string, locations: SuggestedLocation[] = []) => {
+  const handleLocationUpdate = (_: string, locations: BackendLocation[] = []) => {
     console.log("📍 Raw backend locations:", locations);
-    setSuggestedLocations(locations);
+    // Convert BackendLocation[] to SuggestedLocation[]
+    const suggested: SuggestedLocation[] = locations.map((loc) => ({
+      name: loc.TenDiaDanh,
+      address: loc.DiaChi,
+      lat: 0, // Backend doesn't provide coordinates
+      lng: 0,
+      category: loc.DichVu,
+      description: loc.NoiDung,
+      imageUrl: loc.ImageURL,
+    }));
+    setSuggestedLocations(suggested);
   };
 
   const handleMouseDown = useCallback(() => {
