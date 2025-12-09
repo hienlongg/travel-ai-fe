@@ -30,6 +30,7 @@ function mapBackendLocationToLocationItem(
     id: generatedId,
     name: loc.name,
     address: loc.address,
+    category: "Attractions", // Default category for backend locations
     imageUrls: loc.imageUrl ? [loc.imageUrl] : [],
     isFavorite: false,
     lat: loc.lat,
