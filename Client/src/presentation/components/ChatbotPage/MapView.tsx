@@ -1,23 +1,9 @@
-import { useEffect } from 'react';
-import { MapContainer, TileLayer, Marker, Tooltip, useMap } from 'react-leaflet';
-import 'leaflet/dist/leaflet.css';
-import L from 'leaflet';
+import { useEffect, useRef, useState } from 'react';
+import maplibregl from 'maplibre-gl';
+import 'maplibre-gl/dist/maplibre-gl.css';
 import { type SuggestedLocation } from '../../../types/location';
-
-// Fix Leaflet default icon issue
-import iconMarker from 'leaflet/dist/images/marker-icon.png';
-import iconRetina from 'leaflet/dist/images/marker-icon-2x.png';
-import iconShadow from 'leaflet/dist/images/marker-shadow.png';
-
-const DefaultIcon = L.icon({
-  iconUrl: iconMarker,
-  iconRetinaUrl: iconRetina,
-  shadowUrl: iconShadow,
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  shadowSize: [41, 41],
-});
-L.Marker.prototype.options.icon = DefaultIcon;
+import { openMapVNConfig, getStyleUrl, type MapStyle } from '../../../config/openMapVNConfig';
+import StyleSwitcher from '../Common/StyleSwitcher';
 
 type MapViewProps = {
   locations?: SuggestedLocation[] | any[];
@@ -25,89 +11,182 @@ type MapViewProps = {
 
 // Helper: chỉ giữ những location có lat/lng hợp lệ
 function normalizeLocations(raw: any[] = []): SuggestedLocation[] {
-  return raw.filter((loc) => {
+  console.log('🗺️ Raw locations received:', raw.length, raw);
+
+  const filtered = raw.filter((loc, index) => {
     const lat = (loc as any).lat;
     const lng = (loc as any).lng;
-    return (
+
+    // Strict validation
+    const isValid = (
       typeof lat === 'number' &&
       typeof lng === 'number' &&
       !Number.isNaN(lat) &&
-      !Number.isNaN(lng)
+      !Number.isNaN(lng) &&
+      Number.isFinite(lat) &&
+      Number.isFinite(lng) &&
+      lat >= -90 && lat <= 90 &&
+      lng >= -180 && lng <= 180
     );
-  });
-}
 
-// Helper component: Auto-zoom to fit all markers
-function MapUpdater({ locations }: { locations: SuggestedLocation[] }) {
-  const map = useMap();
-
-  useEffect(() => {
-    if (locations.length > 0) {
-      const bounds = L.latLngBounds(
-        locations.map((loc) => [loc.lat, loc.lng] as [number, number])
-      );
-      map.fitBounds(bounds, { padding: [50, 50] });
+    if (!isValid) {
+      console.warn(`⚠️ Invalid location at index ${index}:`, {
+        name: loc.name,
+        lat,
+        lng,
+        isLatNumber: typeof lat === 'number',
+        isLngNumber: typeof lng === 'number',
+        isLatNaN: Number.isNaN(lat),
+        isLngNaN: Number.isNaN(lng),
+      });
     }
-  }, [locations, map]);
 
-  return null;
+    return isValid;
+  });
+
+  console.log(`✅ Valid locations: ${filtered.length}/${raw.length}`);
+  return filtered;
 }
 
 export default function MapView({ locations = [] }: MapViewProps) {
+  const mapContainer = useRef<HTMLDivElement>(null);
+  const map = useRef<maplibregl.Map | null>(null);
+  const markersRef = useRef<maplibregl.Marker[]>([]);
+  const [mapStyle, setMapStyle] = useState<MapStyle>(openMapVNConfig.defaultStyle);
+
   const validLocations = normalizeLocations(locations);
 
-  // Default center: Vietnam overview
-  const defaultCenter: [number, number] = [16.0, 106.0];
-  const defaultZoom = 6;
+  // Initialize map
+  useEffect(() => {
+    if (!mapContainer.current || map.current) return;
 
-  // If locations provided, center on first location with closer zoom
-  const center =
-    validLocations.length > 0
-      ? ([validLocations[0].lat, validLocations[0].lng] as [number, number])
-      : defaultCenter;
+    if (!openMapVNConfig.apiKey) {
+      console.error('VietMap API key not found');
+      return;
+    }
 
-  const zoom = validLocations.length > 0 ? 13 : defaultZoom;
+    map.current = new maplibregl.Map({
+      container: mapContainer.current,
+      style: getStyleUrl(mapStyle),
+      center: openMapVNConfig.defaultCenter,
+      zoom: openMapVNConfig.defaultZoom,
+    });
+
+    // Add navigation controls
+    map.current.addControl(new maplibregl.NavigationControl(), 'top-right');
+
+    return () => {
+      map.current?.remove();
+      map.current = null;
+    };
+  }, []);
+
+  // Update map style
+  useEffect(() => {
+    if (map.current && openMapVNConfig.apiKey) {
+      map.current.setStyle(getStyleUrl(mapStyle));
+    }
+  }, [mapStyle]);
+
+  // Update markers when locations change
+  useEffect(() => {
+    if (!map.current) return;
+
+    // Remove old markers
+    markersRef.current.forEach(marker => marker.remove());
+    markersRef.current = [];
+
+    // Add new markers with hover popup
+    validLocations.forEach((loc, index) => {
+      try {
+        const popup = new maplibregl.Popup({
+          offset: 25,
+          closeButton: false,
+          closeOnClick: false,
+        }).setHTML(`
+          <div class="p-2">
+            <div class="font-semibold text-sm text-gray-900">${loc.name}</div>
+            ${loc.address ? `<div class="text-xs text-gray-600 mt-1">${loc.address}</div>` : ''}
+          </div>
+        `);
+
+        const marker = new maplibregl.Marker({ color: '#3B82F6' })
+          .setLngLat([loc.lng, loc.lat])
+          .addTo(map.current!);
+
+        // Get marker element for hover events
+        const markerElement = marker.getElement();
+
+        // Show popup on hover
+        markerElement.addEventListener('mouseenter', () => {
+          popup.setLngLat([loc.lng, loc.lat]).addTo(map.current!);
+        });
+
+        // Hide popup on mouse leave
+        markerElement.addEventListener('mouseleave', () => {
+          popup.remove();
+        });
+
+        markersRef.current.push(marker);
+      } catch (error) {
+        console.error(`❌ Failed to create marker for location ${index}:`, {
+          name: loc.name,
+          lat: loc.lat,
+          lng: loc.lng,
+          error: error instanceof Error ? error.message : error,
+        });
+      }
+    });
+
+    // Auto-fit bounds with better zoom control
+    if (validLocations.length > 0) {
+      try {
+        if (validLocations.length === 1) {
+          // Single location: center and zoom to level 14
+          map.current.flyTo({
+            center: [validLocations[0].lng, validLocations[0].lat],
+            zoom: 14,
+            duration: 1000,
+          });
+        } else {
+          // Multiple locations: fit bounds with padding
+          const bounds = new maplibregl.LngLatBounds();
+          validLocations.forEach((loc) => {
+            bounds.extend([loc.lng, loc.lat]);
+          });
+
+          map.current.fitBounds(bounds, {
+            padding: 80,
+            maxZoom: 15, // Prevent zooming in too much
+            duration: 1000,
+          });
+        }
+      } catch (error) {
+        console.error('❌ Failed to fit bounds:', error);
+      }
+    }
+  }, [validLocations]);
+
+  const handleStyleChange = (newStyle: MapStyle) => {
+    setMapStyle(newStyle);
+  };
+
+  if (!openMapVNConfig.apiKey) {
+    return (
+      <div className="w-full h-full flex items-center justify-center bg-gray-100">
+        <div className="text-center p-6">
+          <p className="text-red-600 font-semibold mb-2">⚠️ Thiếu OpenMapVN API Key</p>
+          <p className="text-sm text-gray-600">Vui lòng thêm VITE_OPENMAPVN_API_KEY vào .env.local</p>
+          <p className="text-xs text-gray-500 mt-2">Lấy API key tại: openmapvn.org</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full h-full relative">
-      {/* Custom tooltip styles */}
-      <style>
-        {`
-          .leaflet-tooltip {
-            background-color: rgba(0, 0, 0, 0.85) !important;
-            border: none !important;
-            border-radius: 8px !important;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
-            padding: 8px 12px !important;
-            color: white !important;
-          }
-          .leaflet-tooltip-top:before {
-            border-top-color: rgba(0, 0, 0, 0.85) !important;
-          }
-        `}
-      </style>
-
-      <MapContainer
-        center={center}
-        zoom={zoom}
-        style={{ height: '100%', width: '100%' }}
-        scrollWheelZoom={true}
-      >
-        <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-
-        {validLocations.map((loc, idx) => (
-          <Marker key={idx} position={[loc.lat, loc.lng]}>
-            <Tooltip direction="top" offset={[0, -40]} opacity={0.9} permanent={false}>
-              <div className="text-sm">
-                <div className="font-semibold">{loc.name}</div>
-                <div className="text-xs text-gray-600">{loc.address}</div>
-              </div>
-            </Tooltip>
-          </Marker>
-        ))}
-
-        {validLocations.length > 0 && <MapUpdater locations={validLocations} />}
-      </MapContainer>
+      <div ref={mapContainer} className="w-full h-full" />
+      <StyleSwitcher onStyleChange={handleStyleChange} initialStyle="streets" />
     </div>
   );
 }

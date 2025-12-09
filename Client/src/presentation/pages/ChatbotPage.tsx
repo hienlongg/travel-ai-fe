@@ -65,6 +65,11 @@ export default function ChatbotPage() {
       {/* CHAT */}
       <div style={{ width: `${chatWindowWidth}%` }} className="flex flex-col">
         <ChatWindow onLocationUpdate={handleLocationUpdate} />
+
+        {/* Disclaimer */}
+        <div className="px-4 py-2 text-center text-xs text-gray-500 bg-gray-50 border-t border-gray-200">
+          VoyAIage can make mistakes. Check important info.
+        </div>
       </div>
 
       {/* RESIZER */}

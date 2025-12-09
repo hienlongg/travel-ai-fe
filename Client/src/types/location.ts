@@ -20,7 +20,7 @@ export interface BackendLocation {
 export interface ChatResponse {
   success: boolean;
   response: string;
-  locations?: BackendLocation[]; 
+  locations?: BackendLocation[];
   metadata?: {
     visited_count: number;
     allow_revisit: boolean;
@@ -37,6 +37,7 @@ export interface TravelLogLocation {
   imageUrl?: string | null;
   source: string;
   visitedAt?: string;
+  notes?: string;
 }
 
 export interface TravelLogGetResponse {
@@ -51,4 +52,16 @@ export interface TravelLogAddVisitedResponse {
   location?: TravelLogLocation;
   visitedCount?: number;
   error?: string;
+}
+
+export interface LocationItem {
+  id: number;
+  name: string;
+  address: string;
+  imageUrls: string[];
+  isFavorite: boolean;
+  lat: number;
+  lng: number;
+  slug?: string;
+  notes?: string;
 }

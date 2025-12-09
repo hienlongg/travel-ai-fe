@@ -4,7 +4,7 @@ import React, {
   type ChangeEvent,
   type MouseEvent,
 } from "react";
-import type { LocationItem } from "../../../data/TravelLogPage/travelData";
+import type { LocationItem } from "../../../types/location";
 
 interface LocationCardProps {
   item: LocationItem;
@@ -12,11 +12,12 @@ interface LocationCardProps {
   onDelete: (id: number) => void;
   onAddImages: (id: number, files: File[]) => void;
   onImageClick: (images: string[], index: number) => void;
+  onUpdateNotes: (id: number, notes: string) => void;
 }
 
 /**
  * Single location card in the Travel Log feed.
- * Handles local image carousel + upload + favorite toggle.
+ * Handles local image carousel + upload + favorite toggle + notes.
  */
 const LocationCard: React.FC<LocationCardProps> = ({
   item,
@@ -24,9 +25,14 @@ const LocationCard: React.FC<LocationCardProps> = ({
   onDelete,
   onAddImages,
   onImageClick,
+  onUpdateNotes,
 }) => {
   const [currentImgIndex, setCurrentImgIndex] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Notes modal state
+  const [isNotesModalOpen, setIsNotesModalOpen] = useState(false);
+  const [notesText, setNotesText] = useState(item.notes || "");
 
   const nextImage = (e: MouseEvent) => {
     e.stopPropagation();
@@ -70,27 +76,35 @@ const LocationCard: React.FC<LocationCardProps> = ({
       />
 
       {/* Image section */}
-      <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-gray-100 transform-gpu isolate">
+      <div className="relative aspect-[4/3] rounded-2xl 
+                      overflow-hidden bg-gray-100 
+                      transform-gpu isolate">
         <img
           src={item.imageUrls[currentImgIndex]}
           alt={item.name}
           onClick={handleMainImageClick}
-          className="w-full h-full object-cover transition-transform duration-700 hover:scale-105 cursor-zoom-in z-0"
+          className="w-full h-full object-cover transition-transform 
+                    duration-700 hover:scale-105 cursor-zoom-in z-0"
         />
 
-        <div className="absolute inset-0 rounded-2xl border border-black/10 pointer-events-none z-50" />
+        <div className="absolute inset-0 rounded-2xl 
+                        border border-black/10 
+                        pointer-events-none z-50" />
 
         {/* Top-right actions */}
-        <div className="absolute top-3 right-3 flex gap-2 z-[60] opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+        <div className="absolute top-3 right-3 flex gap-2 z-[60] 
+                        opacity-0 group-hover:opacity-100 
+                        transition-opacity duration-200">
           {/* Favorite toggle */}
           <button
             onClick={(e) => {
               e.stopPropagation();
               onToggleFavorite(item.id);
             }}
-            className={`w-10 h-10 rounded-full flex items-center justify-center backdrop-blur-md shadow-sm transition-colors ${item.isFavorite
-                ? "bg-red-500 text-white"
-                : "bg-white/90 text-gray-700 hover:bg-white"
+            className={`w-10 h-10 rounded-full flex items-center 
+                        justify-center backdrop-blur-md shadow-sm 
+                        transition-colors 
+                        ${item.isFavorite ? "bg-red-500 text-white" : "bg-white/90 text-gray-700 hover:bg-white"
               }`}
           >
             <svg
@@ -111,7 +125,10 @@ const LocationCard: React.FC<LocationCardProps> = ({
           {/* Add more photos */}
           <button
             onClick={handlePlusClick}
-            className="w-10 h-10 rounded-full bg-white/90 text-gray-700 flex items-center justify-center hover:bg-white backdrop-blur-md shadow-sm transition-colors"
+            className="w-10 h-10 rounded-full bg-white/90 
+                       text-gray-700 flex items-center 
+                       justify-center hover:bg-white 
+                       backdrop-blur-md shadow-sm transition-colors"
           >
             <svg
               className="w-5 h-5"
@@ -134,7 +151,11 @@ const LocationCard: React.FC<LocationCardProps> = ({
               e.stopPropagation();
               onDelete(item.id);
             }}
-            className="w-10 h-10 rounded-full bg-white/90 text-gray-700 flex items-center justify-center hover:bg-red-500 hover:text-white backdrop-blur-md shadow-sm transition-colors"
+            className="w-10 h-10 rounded-full bg-white/90 
+                       text-gray-700 flex items-center 
+                       justify-center hover:bg-red-500 
+                       hover:text-white backdrop-blur-md 
+                       shadow-sm transition-colors"
           >
             <svg
               className="w-5 h-5"
@@ -157,7 +178,11 @@ const LocationCard: React.FC<LocationCardProps> = ({
           <>
             <button
               onClick={prevImage}
-              className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/90 hover:bg-white rounded-full shadow-md flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-[60] text-gray-800"
+              className="absolute left-3 top-1/2 -translate-y-1/2 
+                         w-9 h-9 bg-white/90 hover:bg-white rounded-full 
+                         shadow-md flex items-center justify-center 
+                         opacity-0 group-hover:opacity-100 
+                         transition-opacity z-[60] text-gray-800"
             >
               <svg
                 className="w-5 h-5"
@@ -176,7 +201,11 @@ const LocationCard: React.FC<LocationCardProps> = ({
 
             <button
               onClick={nextImage}
-              className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/90 hover:bg-white rounded-full shadow-md flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-[60] text-gray-800"
+              className="absolute right-3 top-1/2 -translate-y-1/2 
+                         w-9 h-9 bg-white/90 hover:bg-white rounded-full 
+                         shadow-md flex items-center justify-center 
+                         opacity-0 group-hover:opacity-100 
+                         transition-opacity z-[60] text-gray-800"
             >
               <svg
                 className="w-5 h-5"
@@ -193,13 +222,14 @@ const LocationCard: React.FC<LocationCardProps> = ({
               </svg>
             </button>
 
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-1.5 z-[60] p-1 rounded-full">
+            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 
+                            flex gap-1.5 z-[60] p-1 rounded-full">
               {item.imageUrls.map((_, idx) => (
                 <div
                   key={idx}
                   className={`w-1.5 h-1.5 rounded-full shadow-sm transition-all ${idx === currentImgIndex
-                      ? "bg-white scale-125"
-                      : "bg-white/50"
+                    ? "bg-white scale-125"
+                    : "bg-white/50"
                     }`}
                 />
               ))}
@@ -214,7 +244,95 @@ const LocationCard: React.FC<LocationCardProps> = ({
           {item.name}
         </h3>
         <div className="text-gray-400 text-sm truncate">{item.address}</div>
+
+        {/* Notes section */}
+        {item.notes && (
+          <div className="mt-2 text-sm text-gray-600 italic 
+                          bg-gray-50 p-2 rounded-lg 
+                          border border-gray-100">
+            "{item.notes}"
+          </div>
+        )}
+
+        {/* Add/Edit notes button */}
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            setNotesText(item.notes || "");
+            setIsNotesModalOpen(true);
+          }}
+          className="mt-2 text-xs text-gray-500 
+                     hover:text-gray-700 flex items-center 
+                     gap-1 transition-colors"
+        >
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" 
+                  strokeLinejoin="round" 
+                  strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" 
+            />
+          </svg>
+          {item.notes ? "Edit notes" : "Add notes"}
+        </button>
       </div>
+
+      {/* Notes Modal */}
+      {isNotesModalOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 z-[9999] 
+                     flex items-center justify-center p-4"
+          onClick={(e) => {
+            e.stopPropagation();
+            setIsNotesModalOpen(false);
+          }}
+        >
+          <div
+            className="bg-white rounded-2xl p-6 max-w-lg w-full shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-xl font-bold mb-4">
+              {item.notes ? "Edit" : "Add"} Notes
+            </h3>
+            <p className="text-sm text-gray-500 mb-3">
+              Share your feelings and memories about {item.name}
+            </p>
+
+            <textarea
+              value={notesText}
+              onChange={(e) => setNotesText(e.target.value)}
+              placeholder="Write your thoughts, feelings, or memories here..."
+              className="w-full h-32 p-3 border border-gray-200 
+                         rounded-lg focus:outline-none focus:ring-2 
+                         focus:ring-black resize-none"
+              autoFocus
+            />
+
+            <div className="flex gap-3 mt-4">
+              <button
+                onClick={() => {
+                  onUpdateNotes(item.id, notesText);
+                  setIsNotesModalOpen(false);
+                }}
+                className="flex-1 bg-black text-white px-4 
+                           py-2 rounded-full font-bold 
+                           hover:bg-gray-800 transition-colors"
+              >
+                Save
+              </button>
+              <button
+                onClick={() => {
+                  setNotesText(item.notes || "");
+                  setIsNotesModalOpen(false);
+                }}
+                className="flex-1 bg-gray-100 text-gray-700 px-4 
+                           py-2 rounded-full font-bold 
+                           hover:bg-gray-200 transition-colors"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
