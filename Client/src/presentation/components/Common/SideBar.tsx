@@ -2,8 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   MessageSquare, BookHeart, ChevronLeft, ChevronRight,
-  Lightbulb, PlusSquare, Heart, User
+  Lightbulb, PlusSquare, Heart, User, LogOut
 } from 'lucide-react';
+import { useAuth } from '../../../app/providers/AuthProvider';
+import LoginModal from '../Auth/LoginModal';
+import RegisterModal from '../Auth/RegisterModal';
 
 interface SidebarItemProps {
   icon: React.ReactElement;
@@ -103,6 +106,7 @@ interface SidebarProps {
 */
 const Sidebar: React.FC<SidebarProps> = ({ onModalChange }) => {
   const navigate = useNavigate();
+  const { user, logout } = useAuth();
   const [activeItem, setActiveItem] = useState('Chats');
   const [isCollapsed, setIsCollapsed] = useState(false);
 
@@ -204,6 +208,63 @@ const Sidebar: React.FC<SidebarProps> = ({ onModalChange }) => {
           VoyAIage
         </button>
       </div>
+
+      {/* FOOTER - User Profile or Auth Buttons */}
+      <div className={`border-t border-gray-200 p-4 ${isCollapsed ? 'flex justify-center' : ''}`}>
+        {user ? (
+          <div className={`flex items-center ${isCollapsed ? 'justify-center' : 'justify-between'}`}>
+            {!isCollapsed && (
+              <div className="flex-1">
+                <p className="text-sm font-semibold text-gray-900 truncate">{user.email}</p>
+              </div>
+            )}
+            <button
+              onClick={() => logout()}
+              className="text-gray-400 hover:text-red-600 transition-colors p-2 rounded-lg hover:bg-gray-100"
+              title="Logout"
+            >
+              <LogOut size={20} />
+            </button>
+          </div>
+        ) : (
+          <div className={`flex gap-2 ${isCollapsed ? 'flex-col' : ''}`}>
+            <button
+              onClick={() => setIsLoginOpen(true)}
+              className={`flex-1 px-3 py-2 text-sm font-semibold text-black border-2 border-black rounded-lg hover:bg-gray-100 transition-colors ${isCollapsed ? 'text-xs' : ''}`}
+            >
+              {isCollapsed ? 'Log in' : 'Log in'}
+            </button>
+            <button
+              onClick={() => setIsRegisterOpen(true)}
+              className={`flex-1 px-3 py-2 text-sm font-semibold text-white bg-black rounded-lg hover:bg-gray-800 transition-colors ${isCollapsed ? 'text-xs' : ''}`}
+            >
+              {isCollapsed ? 'Sign up' : 'Sign up'}
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Authentication Modals */}
+      {isLoginOpen && (
+        <LoginModal
+          isOpen={isLoginOpen}
+          onClose={() => setIsLoginOpen(false)}
+          onSwitchToRegister={() => {
+            setIsLoginOpen(false);
+            setIsRegisterOpen(true);
+          }}
+        />
+      )}
+      {isRegisterOpen && (
+        <RegisterModal
+          isOpen={isRegisterOpen}
+          onClose={() => setIsRegisterOpen(false)}
+          onSwitchToLogin={() => {
+            setIsRegisterOpen(false);
+            setIsLoginOpen(true);
+          }}
+        />
+      )}
     </div>
   );
 };

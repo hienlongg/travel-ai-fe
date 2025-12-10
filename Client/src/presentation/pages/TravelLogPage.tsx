@@ -26,7 +26,7 @@ function mapBackendLocationToLocationItem(
     id: generatedId,
     name: loc.name,
     address: loc.address,
-    category: "Attractions", // Default category for backend locations
+    // category: "Attractions", // Default category for backend locations
     imageUrls: loc.imageUrl ? [loc.imageUrl] : [],
     isFavorite: false,
     lat: loc.lat,
@@ -267,6 +267,11 @@ export default function TravelLogPage() {
 
       {/* 2. LIST (Center) */}
       <div className="flex-1 bg-gray-50 p-6 overflow-y-auto flex items-start">
+        {error && (
+          <div className="mb-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded">
+            {error}
+          </div>
+        )}
         <TravelLog
           isParentModalOpen={isSidebarModalOpen}
           locations={locations}
