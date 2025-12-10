@@ -1,14 +1,30 @@
 import { useState, useRef, useCallback } from "react";
 import MapView from "../components/ChatbotPage/MapView";
 import { ChatWindow } from "../components/ChatbotPage/ChatWindow";
-import Sidebar from "../components/ChatbotPage/SideBar";
+import Sidebar from "../components/Common/SideBar";
+import { type SuggestedLocation, type BackendLocation } from "../../types/location";
 
 export default function ChatbotPage() {
-  const [mapQuery] = useState("Mang Den Kon Tum");
+  const [suggestedLocations, setSuggestedLocations] = useState<SuggestedLocation[]>([]);
   const [chatWindowWidth, setChatWindowWidth] = useState(60); // percentage
   const dividerRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [isDragging, setIsDragging] = useState(false);
+
+  const handleLocationUpdate = (_: string, locations: BackendLocation[] = []) => {
+    console.log("📍 Raw backend locations:", locations);
+    // Convert BackendLocation[] to SuggestedLocation[]
+    const suggested: SuggestedLocation[] = locations.map((loc) => ({
+      name: loc.TenDiaDanh,
+      address: loc.DiaChi,
+      lat: 0, // Backend doesn't provide coordinates
+      lng: 0,
+      category: loc.DichVu,
+      description: loc.NoiDung,
+      imageUrl: loc.ImageURL,
+    }));
+    setSuggestedLocations(suggested);
+  };
 
   const handleMouseDown = useCallback(() => {
     setIsDragging(true);
@@ -26,7 +42,6 @@ export default function ChatbotPage() {
       const rect = container.getBoundingClientRect();
       const newWidth = ((e.clientX - rect.left) / rect.width) * 100;
 
-      // Constrain between 30% and 70%
       if (newWidth >= 30 && newWidth <= 70) {
         setChatWindowWidth(newWidth);
       }
@@ -42,31 +57,31 @@ export default function ChatbotPage() {
       onMouseUp={handleMouseUp}
       onMouseLeave={handleMouseUp}
     >
-      {/* LEFT SIDEBAR */}
-      <Sidebar />
+      {/* SIDEBAR */}
+      <div className="shrink-0 h-full relative z-[2000]">
+        <Sidebar />
+      </div>
 
-      {/* MIDDLE CONTENT */}
+      {/* CHAT */}
       <div style={{ width: `${chatWindowWidth}%` }} className="flex flex-col">
-        <ChatWindow />
+        <ChatWindow onLocationUpdate={handleLocationUpdate} />
       </div>
 
       {/* RESIZER */}
       <div
         ref={dividerRef}
         onMouseDown={handleMouseDown}
-        className={`w-1 bg-gray-300 hover:bg-blue-500 cursor-col-resize transition-colors ${
-          isDragging ? "bg-blue-500" : ""
-        }`}
+        className={`w-1 bg-gray-300 hover:bg-blue-500 cursor-col-resize transition-colors ${isDragging ? "bg-blue-500" : ""
+          }`}
       />
 
-      {/* RIGHT MAP */}
+      {/* MAP */}
       <div
         style={{ width: `${100 - chatWindowWidth}%` }}
         className="h-full border-l"
       >
-        <MapView query={mapQuery} />
+        <MapView locations={suggestedLocations} />
       </div>
     </div>
   );
 }
-

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import logo from "@/assets/logo.png";
 import { useAuth } from "@/app/providers/AuthProvider";
-import userIcon from "@/assets/userIcon.png"; 
+import userIcon from "@/assets/userIcon.png";
 
 export default function NavBar() {
   const [open, setOpen] = useState(false);
@@ -125,15 +125,6 @@ export default function NavBar() {
                           underline-offset-4 text-center"
               >
                 About Us
-              </a>
-
-              <a
-                href="/counsellors"
-                className="inline-block font-medium 
-                          text-black hover:underline 
-                          underline-offset-4 text-center"
-              >
-                Counsellors
               </a>
 
               {/* Mobile: also only shows Login / Sign Up when not logged in */}

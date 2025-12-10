@@ -60,13 +60,13 @@ const MapPopupCard: React.FC<MapPopupCardProps> = ({ loc }) => {
             {/* Phần Ảnh Header */}
             <div className="relative h-36 w-full overflow-hidden bg-gray-100">
                 {/* Ảnh động theo state currentImgIndex */}
-                <img 
-                    src={loc.imageUrls[currentImgIndex]} 
-                    alt={loc.name} 
+                <img
+                    src={loc.imageUrls[currentImgIndex]}
+                    alt={loc.name}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent pointer-events-none"></div>
-                
+
                 {/* --- CÁC NÚT ĐIỀU HƯỚNG (Chỉ hiện nếu có > 1 ảnh) --- */}
                 {loc.imageUrls.length > 1 && (
                     <>
@@ -91,16 +91,11 @@ const MapPopupCard: React.FC<MapPopupCardProps> = ({ loc }) => {
                 <div className="absolute top-2 right-2 z-10">
                     <div className="w-7 h-7 bg-black/40 backdrop-blur-sm rounded-full flex items-center justify-center text-white">
                         {loc.isFavorite ? (
-                                <svg className="w-4 h-4 text-red-500 fill-current" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                            <svg className="w-4 h-4 text-red-500 fill-current" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" /></svg>
                         ) : (
-                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg>
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" /></svg>
                         )}
                     </div>
-                </div>
-                
-                {/* Badge Category */}
-                <div className="absolute bottom-2 left-2 px-2 py-0.5 bg-black/50 backdrop-blur-md rounded text-[10px] text-white font-medium uppercase tracking-wide z-10">
-                    {loc.category}
                 </div>
             </div>
 
@@ -145,9 +140,9 @@ export default function MapView({ locations }: MapViewProps) {
                 `}
             </style>
 
-            <MapContainer 
-                center={defaultCenter} 
-                zoom={13} 
+            <MapContainer
+                center={defaultCenter}
+                zoom={13}
                 style={{ height: "100%", width: "100%" }}
                 scrollWheelZoom={true}
             >
@@ -155,10 +150,10 @@ export default function MapView({ locations }: MapViewProps) {
                     attribution='&copy; OpenStreetMap contributors'
                     url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                 />
-                
+
                 {locations.map((loc) => (
-                    <Marker 
-                        key={loc.id} 
+                    <Marker
+                        key={loc.id}
                         position={[loc.lat, loc.lng]}
                         eventHandlers={{
                             mouseover: (event) => event.target.openPopup(),
@@ -170,7 +165,7 @@ export default function MapView({ locations }: MapViewProps) {
                         </Popup>
                     </Marker>
                 ))}
-                
+
                 <MapUpdater locations={locations} />
             </MapContainer>
         </div>

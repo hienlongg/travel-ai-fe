@@ -1,5 +1,8 @@
-import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
+
 import { useGoogleLogin } from '@react-oauth/google'; 
+import { createContext, useContext, useState, useEffect, type ReactNode, useCallback } from 'react';
+const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
+
 
 // Định nghĩa kiểu dữ liệu User
 interface User {
@@ -58,6 +61,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 alert("Google Login failed via Backend");
             } finally {
                 setLoading(false);
+    const checkAuth = useCallback(async () => {
+        try {
+            const response = await fetch(`${API_BASE}/api/auth/me`, {
+                credentials: 'include',
+            });
+            if (response.ok) {
+                const text = await response.text();
+                const data = text ? JSON.parse(text) : {};
+                setUser(data.user || null);
+            } else {
+                setUser(null);
             }
         },
         onError: () => {
@@ -78,6 +92,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             });
 
             const data = await response.json();
+    const login = useCallback(async (email: string, plainPassword: string) => {
+        const response = await fetch(`${API_BASE}/api/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ email: email, plain_password: plainPassword }),
+        });
 
             if (!response.ok) {
                 throw new Error(data.message || 'Login failed');
@@ -101,6 +122,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
             body: JSON.stringify({ email, plain_password: plainPassword, name }), // Gửi name lên server
+        setUser(data.user);
+    }, []);
+
+    const register = useCallback(async (email: string, plainPassword: string) => {
+        const response = await fetch(`${API_BASE}/api/auth/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ email: email, plain_password: plainPassword }),
         });
 
             const data = await response.json();
@@ -121,7 +151,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     // 4. HÀM LOGOUT
     const logout = async () => {
         try {
-            await fetch(`${API_URL}/api/auth/logout`, {
+            await fetch(`${API_BASE}/api/auth/logout`, {
                 method: 'POST',
                 credentials: 'include', // [QUAN TRỌNG] Để xóa cookie session
             });
