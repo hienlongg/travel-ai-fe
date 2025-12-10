@@ -15,10 +15,10 @@ interface LocationCardProps {
   onUpdateNotes: (id: number, notes: string) => void;
 }
 
-/**
- * Single location card in the Travel Log feed.
- * Handles local image carousel + upload + favorite toggle + notes.
- */
+/*
+- Single location card in the Travel Log feed.
+- Handles local image carousel + upload + favorite toggle + notes.
+*/
 const LocationCard: React.FC<LocationCardProps> = ({
   item,
   onToggleFavorite,
@@ -95,16 +95,34 @@ const LocationCard: React.FC<LocationCardProps> = ({
         <div className="absolute top-3 right-3 flex gap-2 z-[60] 
                         opacity-0 group-hover:opacity-100 
                         transition-opacity duration-200">
-          {/* Favorite toggle */}
+          {/* Favorite toggle - Now uses backend save API */}
           <button
-            onClick={(e) => {
+            onClick={async (e) => {
               e.stopPropagation();
-              onToggleFavorite(item.id);
+              try {
+                console.log('Saving location:', item.name);
+                const { toggleSaveLocation } = await import('../../../utils/saveApi');
+                const result = await toggleSaveLocation({
+                  name: item.name,
+                  address: item.address,
+                  lat: item.lat,
+                  lng: item.lng,
+                  description: item.notes,
+                  imageUrl: item.imageUrls[0]
+                });
+                console.log('Location save result:', result);
+                // Update local state after successful save
+                onToggleFavorite(item.id);
+              } catch (error) {
+                console.error('Failed to save location:', error);
+                alert('Failed to save location. Please try again.');
+              }
             }}
             className={`w-10 h-10 rounded-full flex items-center 
                         justify-center backdrop-blur-md shadow-sm 
                         transition-colors 
-                        ${item.isFavorite ? "bg-red-500 text-white" : "bg-white/90 text-gray-700 hover:bg-white"
+                        ${item.isFavorite ? "bg-red-500 text-white" 
+                                          : "bg-white/90 text-gray-700 hover:bg-white"
               }`}
           >
             <svg
@@ -265,10 +283,13 @@ const LocationCard: React.FC<LocationCardProps> = ({
                      hover:text-gray-700 flex items-center 
                      gap-1 transition-colors"
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" 
-                  strokeLinejoin="round" 
-                  strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" 
+          <svg className="w-4 h-4" 
+               fill="none" 
+               stroke="currentColor" 
+               viewBox="0 0 24 24">
+            <path strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
             />
           </svg>
           {item.notes ? "Edit notes" : "Add notes"}
@@ -292,6 +313,7 @@ const LocationCard: React.FC<LocationCardProps> = ({
             <h3 className="text-xl font-bold mb-4">
               {item.notes ? "Edit" : "Add"} Notes
             </h3>
+
             <p className="text-sm text-gray-500 mb-3">
               Share your feelings and memories about {item.name}
             </p>
@@ -318,6 +340,7 @@ const LocationCard: React.FC<LocationCardProps> = ({
               >
                 Save
               </button>
+
               <button
                 onClick={() => {
                   setNotesText(item.notes || "");

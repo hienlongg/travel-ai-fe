@@ -9,9 +9,7 @@ type MapViewProps = {
   locations?: SuggestedLocation[] | any[];
 };
 
-// Helper: chỉ giữ những location có lat/lng hợp lệ
 function normalizeLocations(raw: any[] = []): SuggestedLocation[] {
-  console.log('🗺️ Raw locations received:', raw.length, raw);
 
   const filtered = raw.filter((loc, index) => {
     const lat = (loc as any).lat;
@@ -30,7 +28,7 @@ function normalizeLocations(raw: any[] = []): SuggestedLocation[] {
     );
 
     if (!isValid) {
-      console.warn(`⚠️ Invalid location at index ${index}:`, {
+      console.warn(`Invalid location at index ${index}:`, {
         name: loc.name,
         lat,
         lng,
@@ -44,7 +42,6 @@ function normalizeLocations(raw: any[] = []): SuggestedLocation[] {
     return isValid;
   });
 
-  console.log(`✅ Valid locations: ${filtered.length}/${raw.length}`);
   return filtered;
 }
 
@@ -61,7 +58,7 @@ export default function MapView({ locations = [] }: MapViewProps) {
     if (!mapContainer.current || map.current) return;
 
     if (!openMapVNConfig.apiKey) {
-      console.error('VietMap API key not found');
+      console.error('OpenMap API key not found');
       return;
     }
 
@@ -129,7 +126,7 @@ export default function MapView({ locations = [] }: MapViewProps) {
 
         markersRef.current.push(marker);
       } catch (error) {
-        console.error(`❌ Failed to create marker for location ${index}:`, {
+        console.error(`Failed to create marker for location ${index}:`, {
           name: loc.name,
           lat: loc.lat,
           lng: loc.lng,
@@ -162,7 +159,7 @@ export default function MapView({ locations = [] }: MapViewProps) {
           });
         }
       } catch (error) {
-        console.error('❌ Failed to fit bounds:', error);
+        console.error('Failed to fit bounds:', error);
       }
     }
   }, [validLocations]);
@@ -173,11 +170,20 @@ export default function MapView({ locations = [] }: MapViewProps) {
 
   if (!openMapVNConfig.apiKey) {
     return (
-      <div className="w-full h-full flex items-center justify-center bg-gray-100">
+      <div className="w-full h-full flex items-center 
+                      justify-center bg-gray-100">
         <div className="text-center p-6">
-          <p className="text-red-600 font-semibold mb-2">⚠️ Thiếu OpenMapVN API Key</p>
-          <p className="text-sm text-gray-600">Vui lòng thêm VITE_OPENMAPVN_API_KEY vào .env.local</p>
-          <p className="text-xs text-gray-500 mt-2">Lấy API key tại: openmapvn.org</p>
+          <p className="text-red-600 font-semibold mb-2">
+            Thiếu OpenMapVN API Key
+          </p>
+
+          <p className="text-sm text-gray-600">
+            Vui lòng thêm VITE_OPENMAPVN_API_KEY vào .env.local
+          </p>
+
+          <p className="text-xs text-gray-500 mt-2">
+            Lấy API key tại: openmapvn.org
+          </p>
         </div>
       </div>
     );

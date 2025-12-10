@@ -32,7 +32,7 @@ export const openMapVNConfig: OpenMapVNConfig = {
 // Validate API key
 if (!OPENMAPVN_API_KEY) {
     console.warn(
-        '⚠️ OpenMapVN API key not found. Please add VITE_OPENMAPVN_API_KEY to your .env.local file.\n' +
+        'OpenMapVN API key not found. Please add VITE_OPENMAPVN_API_KEY to your .env.local file.\n' +
         'Get your API key at: https://openmap.vn/'
     );
 }

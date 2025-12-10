@@ -44,15 +44,26 @@ function createPopupHTML(loc: LocationItem): string {
 // Main Component: MapView
 type MapViewProps = {
     locations: LocationItem[];
+    // Optional: Override center and zoom for single location preview
+    center?: [number, number]; // [lng, lat]
+    zoom?: number;
+    // Optional: Single location mode (no auto-fit bounds)
+    singleLocationMode?: boolean;
 };
 
-export default function MapView({ locations }: MapViewProps) {
+export default function MapView({
+    locations,
+    center,
+    zoom,
+    singleLocationMode = false
+}: MapViewProps) {
     const mapContainer = useRef<HTMLDivElement>(null);
     const map = useRef<maplibregl.Map | null>(null);
     const markersRef = useRef<maplibregl.Marker[]>([]);
     const [mapStyle, setMapStyle] = useState<MapStyle>(openMapVNConfig.defaultStyle);
 
-    const defaultCenter: [number, number] = [106.7009, 10.7769]; // Saigon (lng, lat)
+    const defaultCenter: [number, number] = center || [106.7009, 10.7769]; // Saigon (lng, lat)
+    const defaultZoom = zoom || 13;
 
     // Initialize map
     useEffect(() => {
@@ -67,7 +78,7 @@ export default function MapView({ locations }: MapViewProps) {
             container: mapContainer.current,
             style: getStyleUrl(mapStyle),
             center: defaultCenter,
-            zoom: 13,
+            zoom: defaultZoom,
         });
 
         map.current.addControl(new maplibregl.NavigationControl(), 'top-right');
@@ -110,8 +121,8 @@ export default function MapView({ locations }: MapViewProps) {
             markersRef.current.push(marker);
         });
 
-        // Auto-fit bounds
-        if (locations.length > 0) {
+        // Auto-fit bounds (skip in single location mode)
+        if (!singleLocationMode && locations.length > 0) {
             const bounds = new maplibregl.LngLatBounds();
             locations.forEach((loc) => {
                 bounds.extend([loc.lng, loc.lat]);
@@ -121,7 +132,7 @@ export default function MapView({ locations }: MapViewProps) {
                 padding: 50,
             });
         }
-    }, [locations]);
+    }, [locations, singleLocationMode]);
 
     const handleStyleChange = (newStyle: MapStyle) => {
         setMapStyle(newStyle);

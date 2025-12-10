@@ -1,9 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { MessageBubble } from "../ChatbotPage/MessageBubble";
 import { InputBar } from "../ChatbotPage/InputBar";
-import { type BackendLocation } from "../../../types/location";
-
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
+import { type SuggestedLocation } from "../../../types/location";
 
 interface Message {
   id: number;
@@ -15,7 +13,7 @@ interface Message {
 }
 
 interface ChatWindowProps {
-  onLocationUpdate?: (location: string, locations?: BackendLocation[]) => void;
+  onLocationUpdate?: (location: string, locations?: SuggestedLocation[]) => void;
 }
 
 export function ChatWindow({ onLocationUpdate }: ChatWindowProps) {
@@ -40,10 +38,10 @@ export function ChatWindow({ onLocationUpdate }: ChatWindowProps) {
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Auto scroll to bottom when new message is added
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
+
 
   const sendMessageToAPI = async (messageText: string, imageFile?: File): Promise<void> => {
     const botMessageId = Date.now() + 1;
@@ -67,7 +65,7 @@ export function ChatWindow({ onLocationUpdate }: ChatWindowProps) {
         const formData = new FormData();
         formData.append("file", imageFile);
 
-        const uploadResponse = await fetch(`${API_BASE}/api/upload/image`, {
+        const uploadResponse = await fetch("/api/upload/image", {
           method: "POST",
           credentials: "include",
           body: formData,
@@ -79,7 +77,7 @@ export function ChatWindow({ onLocationUpdate }: ChatWindowProps) {
 
         const uploadData = await uploadResponse.json();
         // Use the filename returned to construct the image URL
-        imageUrl = `${API_BASE}/api/upload/image/${uploadData.filename}`;
+        imageUrl = `/api/upload/image/${uploadData.filename}`;
       }
 
       const payload: any = { message: messageText };
@@ -87,7 +85,7 @@ export function ChatWindow({ onLocationUpdate }: ChatWindowProps) {
         payload.imageUrl = imageUrl;
       }
 
-      const response = await fetch(`${API_BASE}/api/chat/message/stream`, {
+      const response = await fetch("/api/chat/message/stream", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -104,7 +102,7 @@ export function ChatWindow({ onLocationUpdate }: ChatWindowProps) {
           fallbackPayload.imageUrl = imageUrl;
         }
 
-        const fallbackResponse = await fetch(`${API_BASE}/api/chat/message`, {
+        const fallbackResponse = await fetch("/api/chat/message", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -218,10 +216,10 @@ export function ChatWindow({ onLocationUpdate }: ChatWindowProps) {
         prev.map((msg) =>
           msg.id === botMessageId
             ? {
-                ...msg,
-                text: `❌ ${errorMessage}. Vui lòng thử lại sau.`,
-                isStreaming: false,
-              }
+              ...msg,
+              text: `❌ ${errorMessage}. Vui lòng thử lại sau.`,
+              isStreaming: false,
+            }
             : msg
         )
       );

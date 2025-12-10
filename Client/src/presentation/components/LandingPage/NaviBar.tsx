@@ -5,6 +5,7 @@ import userIcon from "@/assets/userIcon.png";
 
 export default function NavBar() {
   const [open, setOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
   const { user, logout } = useAuth();
 
   return (
@@ -36,12 +37,21 @@ export default function NavBar() {
             {/* Menu desktop */}
             <div className="hidden md:flex flex-1 justify-center gap-10 items-center">
               <a
-                href="/about"
+                href="/aboutus"
                 className="inline-block font-medium 
                           text-black hover:underline 
                           underline-offset-4"
               >
                 About Us
+              </a>
+
+              <a
+                href="/inspiration"
+                className="inline-block font-medium 
+                          text-black hover:underline 
+                          underline-offset-4"
+              >
+                Inspiration
               </a>
 
               <a
@@ -76,24 +86,52 @@ export default function NavBar() {
                 </>
               )}
 
-              {/* If logged in: show User + Logout */}
+              {/* If logged in: Create + Avatar with dropdown */}
               {user && (
-                <div className="flex items-center gap-6">
-                  <a href="/dashboard" className="flex items-center gap-2">
+                <div className="flex items-center gap-6 relative">
+                  <a
+                    href="/create"
+                    className="px-5 py-2.5 bg-black text-white font-semibold 
+                               rounded-full hover:bg-gray-800 transition-colors"
+                  >
+                    Create
+                  </a>
+
+                  {/* Avatar button */}
+                  <button
+                    type="button"
+                    onClick={() => setUserMenuOpen((prev) => !prev)}
+                    className="flex items-center focus:outline-none"
+                  >
                     <img
                       src={userIcon}
                       alt="userIcon"
-                      className="h-8 sm:h-10 md:h-12 rounded-full"
+                      className="h-8 sm:h-10 md:h-12 rounded-full border border-transparent hover:border-gray-300 transition-colors"
                     />
-                  </a>
-                  <button
-                    onClick={logout}
-                    className="inline-block font-medium 
-                              text-black-600 hover:underline 
-                              underline-offset-4"
-                  >
-                    Logout
                   </button>
+
+                  {/* Dropdown menu */}
+                  {userMenuOpen && (
+                  <div className="absolute right-0 top-full mt-3 w-40 bg-white 
+                                  border border-gray-200 rounded-xl shadow-lg py-2 flex flex-col">
+                    
+                    <a
+                      href="/dashboard"
+                      className="px-4 py-2 font-medium text-black 
+                                hover:underline underline-offset-4"
+                    >
+                      View Profile
+                    </a>
+
+                    <button
+                      onClick={logout}
+                      className="px-4 py-2 text-left font-medium text-black
+                                hover:underline underline-offset-4"
+                    >
+                      Logout
+                    </button>
+                  </div>
+                )}
                 </div>
               )}
             </div>
@@ -119,7 +157,16 @@ export default function NavBar() {
           >
             <div className="flex flex-col gap-3 border-t border-gray-200 pt-3">
               <a
-                href="/about"
+                href="/inspiration"
+                className="inline-block font-medium 
+                          text-black hover:underline 
+                          underline-offset-4 text-center"
+              >
+                Inspiration
+              </a>
+
+              <a
+                href="/aboutus"
                 className="inline-block font-medium 
                           text-black hover:underline 
                           underline-offset-4 text-center"
@@ -127,7 +174,7 @@ export default function NavBar() {
                 About Us
               </a>
 
-              {/* Mobile: also only shows Login / Sign Up when not logged in */}
+              {/* Mobile: only shows Login / Sign Up when not logged in */}
               {!user && (
                 <>
                   <a
@@ -150,12 +197,9 @@ export default function NavBar() {
                 </>
               )}
 
+              {/* Mobile logged-in*/}
               {user && (
                 <div className="flex flex-col items-center gap-2">
-                  <span className="font-medium text-black">
-                    {user.Email}
-                  </span>
-
                   <a href="/dashboard" className="flex items-center gap-2">
                     <img
                       src={userIcon}
@@ -167,7 +211,7 @@ export default function NavBar() {
                   <button
                     onClick={logout}
                     className="inline-block font-medium 
-                              text-red-600 hover:underline 
+                              text-black hover:underline 
                               underline-offset-4"
                   >
                     Logout

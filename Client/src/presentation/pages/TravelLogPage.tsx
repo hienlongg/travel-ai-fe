@@ -13,10 +13,10 @@ import type {
 const API_BASE =
   import.meta.env.VITE_API_BASE_URL ?? "http://localhost:5000";
 
-/**
- * Map a backend TravelLogLocation to the UI LocationItem type.
- * This keeps the TravelLog components independent from backend structure.
- */
+/*
+- Map a backend TravelLogLocation to the UI LocationItem type.
+- This keeps the TravelLog components independent from backend structure.
+*/
 function mapBackendLocationToLocationItem(
   loc: TravelLogLocation
 ): LocationItem {
@@ -44,9 +44,7 @@ export default function TravelLogPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // ---------------------------------------------------------------------------
   // Load travel log from backend on first render
-  // ---------------------------------------------------------------------------
   useEffect(() => {
     let isMounted = true;
 
@@ -58,7 +56,6 @@ export default function TravelLogPage() {
           credentials: "include",
         });
 
-        // Nếu không OK thì đọc text để debug, ĐỪNG .json() liền
         if (!res.ok) {
           const text = await res.text();
           console.error("Travel log failed:", res.status, text);
@@ -105,10 +102,7 @@ export default function TravelLogPage() {
     };
   }, []);
 
-  // ---------------------------------------------------------------------------
   // CRUD actions on local state (favorite, delete, add images)
-  // ---------------------------------------------------------------------------
-
   const handleDelete = async (id: number) => {
     const item = locations.find((l) => l.id === id);
     if (!item) return;
@@ -185,23 +179,18 @@ export default function TravelLogPage() {
 
         if (!res.ok) {
           console.warn(`Failed to update notes on server: ${res.status}`);
-          // Note: We already updated UI optimistically, so no need to revert
-          // unless we want strict consistency
         } else {
           console.log(`Successfully updated notes for ${item.name}`);
         }
       } catch (err) {
         console.warn("Failed to update notes on server:", err);
-        // UI already updated, backend sync failed but user can retry
       }
     } else {
       console.log("Item has no slug, notes saved locally only");
     }
   };
 
-  /**
-   * Helper to autocorrect location name using OpenStreetMap Nominatim
-   */
+  // Helper to autocorrect location name using OpenStreetMap Nominatim
   const resolveLocationName = async (query: string): Promise<string> => {
     try {
       const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&limit=1&addressdetails=1`;
@@ -223,11 +212,11 @@ export default function TravelLogPage() {
     return query;
   };
 
-  /**
-   * Add a new visited location by name.
-   * This calls the backend Phase 3 endpoint which resolves the place,
-   * enriches it (CSV + OSM + Google CSE) and stores it in MongoDB.
-   */
+/*
+- Add a new visited location by name.
+- This calls the backend Phase 3 endpoint which resolves the place,
+- Enriches it (CSV + OSM + Google CSE) and stores it in MongoDB.
+*/
   const handleAddVisitedByName = async (name: string) => {
     const trimmed = name.trim();
     if (!trimmed) return;
@@ -292,16 +281,11 @@ export default function TravelLogPage() {
       </div>
 
       {/* 3. MAP (Right) */}
-      <div className="flex-1 h-full relative z-0 min-w-0 bg-gray-100 rounded-4xl overflow-hidden">
+      <div className="flex-1 h-full relative z-0 
+                      min-w-0 bg-gray-100 rounded-4xl 
+                      overflow-hidden">
         <MapView locations={locations} />
       </div>
-
-      {/* Optional simple error badge */}
-      {error && (
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-red-500 text-white text-xs px-3 py-1 rounded-full shadow">
-          {error}
-        </div>
-      )}
     </div>
   );
 }
