@@ -6,10 +6,7 @@ import PostCard from '../components/InspirationPage/PostCard';
 import { listPosts } from '../../utils/postApi';
 import type { Post, PostFilters } from '../../types/post';
 
-/*
-- Inspiration Page - Mindtrip-style UI
-- Browse community posts with tabs, search, and featured guides
-*/
+// Browse community posts with tabs, search
 export default function InspirationPage() {
     const navigate = useNavigate();
     const [posts, setPosts] = useState<Post[]>([]);
@@ -26,7 +23,6 @@ export default function InspirationPage() {
     });
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const [activeTab, setActiveTab] = useState<'all' | 'itineraries' | 'lists'>('all');
     const [searchQuery, setSearchQuery] = useState('');
 
     // Fetch posts when filters change
@@ -60,15 +56,6 @@ export default function InspirationPage() {
         };
     }, [filters]);
 
-    const handleTabChange = (tab: 'all' | 'itineraries' | 'lists') => {
-        setActiveTab(tab);
-        setFilters({
-            ...filters,
-            type: tab === 'all' ? undefined : tab === 'itineraries' ? 'itinerary' : 'guide',
-            page: 1,
-        });
-    };
-
     const handleSearch = (e: React.FormEvent) => {
         e.preventDefault();
         setFilters({
@@ -98,30 +85,6 @@ export default function InspirationPage() {
                         <h1 className="text-4xl font-bold text-gray-900 mb-6">
                             Inspiration
                         </h1>
-
-                        <div className="flex gap-8 mb-8 border-b border-gray-200">
-                            {[
-                                { id: 'all', label: 'All' },
-                                { id: 'itineraries', label: 'Itineraries' },
-                                { id: 'lists', label: 'Lists' },
-                            ].map((tab) => (
-                                <button
-                                    key={tab.id}
-                                    onClick={() => handleTabChange(tab.id as 'all' | 'itineraries' | 'lists')}
-                                    className={`pb-4 font-medium transition-colors relative
-                                        ${activeTab === tab.id
-                                            ? 'text-black'
-                                            : 'text-gray-500 hover:text-gray-700'
-                                        }
-                                    `}
-                                >
-                                    {tab.label}
-                                    {activeTab === tab.id && (
-                                        <div className="absolute bottom-0 left-0 right-0 h-1 bg-black" />
-                                    )}
-                                </button>
-                            ))}
-                        </div>
 
                         {/* Search Bar */}
                         <form onSubmit={handleSearch} className="relative max-w-2xl">
@@ -183,7 +146,7 @@ export default function InspirationPage() {
                                 className="px-6 py-3 bg-black text-white font-semibold rounded-full 
                                            hover:bg-gray-800 transition-colors"
                             >
-                                Create Your First Guide
+                                Create your first guide
                             </button>
                         </div>
                     )}
@@ -209,8 +172,8 @@ export default function InspirationPage() {
                                         onClick={() => handlePageChange(pagination.page - 1)}
                                         disabled={pagination.page === 1}
                                         className="px-4 py-2 border border-gray-300 rounded-lg 
-                               hover:bg-gray-50 transition-colors disabled:opacity-50 
-                               disabled:cursor-not-allowed"
+                                                   hover:bg-gray-50 transition-colors disabled:opacity-50 
+                                                   disabled:cursor-not-allowed"
                                     >
                                         Previous
                                     </button>
