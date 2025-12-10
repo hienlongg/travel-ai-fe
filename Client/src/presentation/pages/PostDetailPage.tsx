@@ -97,10 +97,10 @@ export default function PostDetailPage() {
             id: index + 1, // Start from 1 to avoid conflict with main location
             name: p.title,
             address: p.location?.name || '',
+            category: 'Attractions' as const,
             imageUrls: p.images || [],
-            lat: p.location!.lat,
-            lng: p.location!.lng,
-            notes: p.description || '',
+            lat: p.location!.lat as number,
+            lng: p.location!.lng as number,
             isFavorite: false,
         }));
 

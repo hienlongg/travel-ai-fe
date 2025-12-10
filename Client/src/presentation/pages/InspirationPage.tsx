@@ -99,6 +99,30 @@ export default function InspirationPage() {
                             Inspiration
                         </h1>
 
+                        <div className="flex gap-8 mb-8 border-b border-gray-200">
+                            {[
+                                { id: 'all', label: 'All' },
+                                { id: 'itineraries', label: 'Itineraries' },
+                                { id: 'lists', label: 'Lists' },
+                            ].map((tab) => (
+                                <button
+                                    key={tab.id}
+                                    onClick={() => handleTabChange(tab.id as 'all' | 'itineraries' | 'lists')}
+                                    className={`pb-4 font-medium transition-colors relative
+                                        ${activeTab === tab.id
+                                            ? 'text-black'
+                                            : 'text-gray-500 hover:text-gray-700'
+                                        }
+                                    `}
+                                >
+                                    {tab.label}
+                                    {activeTab === tab.id && (
+                                        <div className="absolute bottom-0 left-0 right-0 h-1 bg-black" />
+                                    )}
+                                </button>
+                            ))}
+                        </div>
+
                         {/* Search Bar */}
                         <form onSubmit={handleSearch} className="relative max-w-2xl">
                             <Search className="absolute left-4 top-1/2 

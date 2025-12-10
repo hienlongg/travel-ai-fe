@@ -19,7 +19,6 @@ interface ConfigureGuideProps {
 export default function ConfigureGuide({
     initialTitle = '',
     initialLocation = null,
-    initialTemplate = 'list',
     onNext,
     onBack,
 }: ConfigureGuideProps) {
