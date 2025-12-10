@@ -1,10 +1,10 @@
+import { useGoogleLogin } from '@react-oauth/google';
+import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
 
-import { useGoogleLogin } from '@react-oauth/google'; 
-import { createContext, useContext, useState, useEffect, type ReactNode, useCallback } from 'react';
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
+// 1. CẤU HÌNH API URL
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
-
-// Định nghĩa kiểu dữ liệu User
+// 2. ĐỊNH NGHĨA TYPE
 interface User {
     user_id: string;
     email: string;
@@ -25,26 +25,19 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
-// Lấy API URL từ biến môi trường
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const [user, setUser] = useState<User | null>(null);
     const [loading, setLoading] = useState(true);
 
-    // 1. SETUP GOOGLE LOGIN
+    // --- A. GOOGLE LOGIN ---
     const loginWithGoogle = useGoogleLogin({
         onSuccess: async (tokenResponse) => {
             try {
                 setLoading(true);
-                
-                // Dùng fetch thay vì axios
                 const response = await fetch(`${API_URL}/api/auth/google`, {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    credentials: 'include', // [QUAN TRỌNG] Để gửi/nhận cookie session
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include', // Quan trọng để nhận cookie
                     body: JSON.stringify({ token: tokenResponse.access_token }),
                 });
 
@@ -55,23 +48,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 }
 
                 setUser(data.user);
-
             } catch (error) {
                 console.error("Google Login Backend Error:", error);
-                alert("Google Login failed via Backend");
+                alert("Đăng nhập Google thất bại!");
             } finally {
                 setLoading(false);
-    const checkAuth = useCallback(async () => {
-        try {
-            const response = await fetch(`${API_BASE}/api/auth/me`, {
-                credentials: 'include',
-            });
-            if (response.ok) {
-                const text = await response.text();
-                const data = text ? JSON.parse(text) : {};
-                setUser(data.user || null);
-            } else {
-                setUser(null);
             }
         },
         onError: () => {
@@ -80,67 +61,51 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         }
     });
 
-    // 2. HÀM LOGIN THƯỜNG
+    // --- B. LOGIN THƯỜNG ---
     const login = async (email: string, plainPassword: string) => {
         setLoading(true);
         try {
             const response = await fetch(`${API_URL}/api/auth/login`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                credentials: 'include', // [QUAN TRỌNG]
+                credentials: 'include',
                 body: JSON.stringify({ email, plain_password: plainPassword }),
             });
 
             const data = await response.json();
-    const login = useCallback(async (email: string, plainPassword: string) => {
-        const response = await fetch(`${API_BASE}/api/auth/login`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'include',
-            body: JSON.stringify({ email: email, plain_password: plainPassword }),
-        });
 
             if (!response.ok) {
-                throw new Error(data.message || 'Login failed');
+                throw new Error(data.message || 'Đăng nhập thất bại');
             }
 
             setUser(data.user);
-        } catch (error: any) {
+        } catch (error) {
             console.error("Login error:", error);
-            throw error;
+            throw error; // Ném lỗi để component UI (Login Form) bắt được và hiển thị
         } finally {
             setLoading(false);
         }
     };
 
-    // 3. HÀM ĐĂNG KÝ
-   const register = async (email: string, plainPassword: string, name: string) => { // Thêm name
-    setLoading(true);
-    try {
-        const response = await fetch(`${API_URL}/api/auth/register`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'include',
-            body: JSON.stringify({ email, plain_password: plainPassword, name }), // Gửi name lên server
-        setUser(data.user);
-    }, []);
-
-    const register = useCallback(async (email: string, plainPassword: string) => {
-        const response = await fetch(`${API_BASE}/api/auth/register`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'include',
-            body: JSON.stringify({ email: email, plain_password: plainPassword }),
-        });
+    // --- C. ĐĂNG KÝ ---
+    const register = async (email: string, plainPassword: string, name: string) => {
+        setLoading(true);
+        try {
+            const response = await fetch(`${API_URL}/api/auth/register`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ email, plain_password: plainPassword, name }),
+            });
 
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.message || 'Registration failed');
+                throw new Error(data.message || 'Đăng ký thất bại');
             }
 
             setUser(data.user);
-        } catch (error: any) {
+        } catch (error) {
             console.error("Register error:", error);
             throw error;
         } finally {
@@ -148,12 +113,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         }
     };
 
-    // 4. HÀM LOGOUT
+    // --- D. LOGOUT ---
     const logout = async () => {
         try {
-            await fetch(`${API_BASE}/api/auth/logout`, {
+            await fetch(`${API_URL}/api/auth/logout`, {
                 method: 'POST',
-                credentials: 'include', // [QUAN TRỌNG] Để xóa cookie session
+                credentials: 'include',
             });
             setUser(null);
         } catch (error) {
@@ -161,9 +126,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         }
     };
 
-    // 5. CHECK AUTH (Khi F5 trang)
+    // --- E. CHECK AUTH (Khi F5 trang) ---
     const checkAuth = async () => {
         try {
+            // Không set loading=true ở đây để tránh nháy màn hình nếu đang load ngầm
             const response = await fetch(`${API_URL}/api/auth/me`, {
                 method: 'GET',
                 credentials: 'include',
@@ -171,9 +137,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
             if (response.ok) {
                 const data = await response.json();
-                // Nếu backend trả về user: null -> set null
-                // Nếu backend trả về user object -> set user
-                setUser(data.user); 
+                setUser(data.user);
             } else {
                 setUser(null);
             }
@@ -184,19 +148,20 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         }
     };
 
+    // Chạy checkAuth 1 lần khi mount
     useEffect(() => {
         checkAuth();
     }, []);
 
     return (
-        <AuthContext.Provider value={{ 
-            user, 
-            loading, 
-            login, 
-            loginWithGoogle, 
-            register, 
-            logout, 
-            checkAuth 
+        <AuthContext.Provider value={{
+            user,
+            loading,
+            login,
+            loginWithGoogle,
+            register,
+            logout,
+            checkAuth
         }}>
             {children}
         </AuthContext.Provider>
