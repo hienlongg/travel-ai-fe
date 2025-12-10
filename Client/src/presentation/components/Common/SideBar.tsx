@@ -118,16 +118,6 @@ const Sidebar: React.FC<SidebarProps> = ({ onModalChange }) => {
     }
   }, [isLoginOpen, isRegisterOpen, onModalChange]);
 
-  const switchToRegister = () => {
-    setIsLoginOpen(false);
-    setIsRegisterOpen(true);
-  };
-
-  const switchToLogin = () => {
-    setIsRegisterOpen(false);
-    setIsLoginOpen(true);
-  };
-
   const menuItems = [
     { icon: <MessageSquare />, label: 'Chat', path: '/chat' },
     { icon: <BookHeart />, label: 'TravelLog', path: '/travellog' },
