@@ -79,7 +79,7 @@ export default function InspirationPage() {
 
             {/* Main Content */}
             <div className="flex-1 overflow-y-auto">
-                <div className="px-8 py-8">
+                <div className="p-4 md:px-8 md:py-8">
                     {/* Header */}
                     <div className="mb-8">
                         <h1 className="text-4xl font-bold text-gray-900 mb-6">

@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { useState, useEffect } from "react";
 import Sidebar from "../components/Common/SideBar";
 import TravelLog from "../components/TravelLogPage/TravelLog";
 import MapView from "../components/TravelLogPage/MapView";
@@ -270,6 +269,10 @@ export default function TravelLogPage() {
     }
   };
 
+  const [viewMode, setViewMode] = useState<'list' | 'map'>('list');
+
+  // ... existing code ...
+
   return (
     <div className="flex h-screen w-full bg-white relative overflow-hidden">
       {/* 1. SIDEBAR */}
@@ -277,10 +280,40 @@ export default function TravelLogPage() {
         <Sidebar onModalChange={setIsSidebarModalOpen} />
       </div>
 
+      {/* MOBILE TABS (List / Map Switcher) - Visible only on mobile */}
+      {/* Placed absolute or fixed? It should be in the flow of the main content ideally, 
+          but since we have two parallel divs, we might need a wrapper or put it in one of them 
+          or just fixed at bottom/top. 
+          Let's put it fixed at the bottom for easy reach? Or top? 
+          The Sidebar hamburger is top-left.
+          Let's put Tabs at the top right or floating bottom. 
+          Floating Bottom is good for maps. */}
+      
+      <div className="md:hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[1500] 
+                      bg-white rounded-full shadow-lg border border-gray-200 p-1 flex gap-1">
+          <button
+            onClick={() => setViewMode('list')}
+            className={`px-6 py-2 rounded-full text-sm font-semibold transition-colors
+              ${viewMode === 'list' ? 'bg-black text-white' : 'text-gray-600 hover:bg-gray-100'}`}
+          >
+            List
+          </button>
+          <button
+            onClick={() => setViewMode('map')}
+            className={`px-6 py-2 rounded-full text-sm font-semibold transition-colors
+              ${viewMode === 'map' ? 'bg-black text-white' : 'text-gray-600 hover:bg-gray-100'}`}
+          >
+            Map
+          </button>
+      </div>
+
       {/* 2. LIST (Center) */}
-      <div className="flex-1 bg-gray-50 p-6 overflow-y-auto flex items-start">
+      <div className={`
+          flex-1 bg-gray-50 p-6 overflow-y-auto items-start
+          ${viewMode === 'map' ? 'hidden md:flex' : 'flex'}
+      `}>
         {error && (
-          <div className="mb-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded">
+          <div className="mb-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded w-full">
             {error}
           </div>
         )}
@@ -299,9 +332,12 @@ export default function TravelLogPage() {
 
       {/* 3. MAP (Right) */}
       <div
-        className="flex-1 h-full relative z-0 
-                      min-w-0 bg-gray-100 rounded-4xl 
-                      overflow-hidden"
+        className={`
+          flex-1 h-full relative z-0 
+          min-w-0 bg-gray-100 md:rounded-l-4xl 
+          overflow-hidden
+          ${viewMode === 'list' ? 'hidden md:block' : 'block'}
+        `}
       >
         <MapView locations={locations} />
       </div>

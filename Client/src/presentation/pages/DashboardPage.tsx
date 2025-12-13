@@ -117,7 +117,7 @@ export default function DashboardPage() {
             </div>
 
             <div className="flex-1 overflow-y-auto">
-                <div className="max-w-7xl mx-auto px-6 py-6">
+                <div className="max-w-7xl mx-auto p-4 md:px-6 md:py-6">
                     {/* Profile Header */}
                     <div className="mb-6 pb-6 border-b border-gray-200">
                         <div className="flex items-center gap-6">
