@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef } from 'react';
+import { useGoogleLogin } from '@react-oauth/google';
 import InputField from '../Auth/common/InputField';
 import Button from '../Auth/common/Button';
 import { useAuth } from '@/app/providers/AuthProvider';
@@ -9,7 +10,7 @@ interface LoginFormProps {
 }
 
 const LoginForm = ({ onSwitchToRegister, onSuccess }: LoginFormProps) => {
-    const { login, loginWithGoogle } = useAuth(); 
+    const { login, loginWithGoogle } = useAuth();
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
     const emailRef = useRef('');
@@ -45,20 +46,27 @@ const LoginForm = ({ onSwitchToRegister, onSuccess }: LoginFormProps) => {
     }, [login, onSuccess]);
 
     // Xử lý đăng nhập bằng Google
-    const handleGoogleLogin = useCallback(async () => {
-        setError('');
-        try {
-            if (loginWithGoogle) {
-                await loginWithGoogle();
-                if (onSuccess) onSuccess();
-                else window.location.href = '/';
-            } else {
-                setError("Google login is not supported yet.");
+    const loginGoogle = useGoogleLogin({
+        onSuccess: async (tokenResponse) => {
+            setError('');
+            try {
+                if (loginWithGoogle) {
+                    await loginWithGoogle(tokenResponse.access_token);
+                    if (onSuccess) onSuccess();
+                    else window.location.href = '/';
+                }
+            } catch (err: any) {
+                setError(err.message || 'Google login failed');
             }
-        } catch (err: any) {
-            setError(err.message || 'Google login failed');
+        },
+        onError: () => {
+            setError('Google Login Failed from Popup');
         }
-    }, [loginWithGoogle, onSuccess]);
+    });
+
+    const handleGoogleLogin = useCallback(() => {
+        loginGoogle();
+    }, [loginGoogle]);
 
     return (
         <div className="w-full">
@@ -73,7 +81,7 @@ const LoginForm = ({ onSwitchToRegister, onSuccess }: LoginFormProps) => {
             </div>
 
             {/* Error Message */}
-            {error && <div className="mb-4 text-red-500 text-sm bg-red-50 p-2 rounded">{error}</div>}   
+            {error && <div className="mb-4 text-red-500 text-sm bg-red-50 p-2 rounded">{error}</div>}
 
             {/* Form Login */}
             <div className="space-y-4 mb-5">
@@ -108,7 +116,7 @@ const LoginForm = ({ onSwitchToRegister, onSuccess }: LoginFormProps) => {
                 <div className="border-t border-gray-300 w-full"></div>
             </div>
 
-             {/* Google Login Button */}
+            {/* Google Login Button */}
             <button
                 onClick={handleGoogleLogin}
                 type="button"
@@ -153,7 +161,7 @@ const LoginForm = ({ onSwitchToRegister, onSuccess }: LoginFormProps) => {
                         Sign up
                     </a>
                 )}
-            </div>  
+            </div>
         </div>
     );
 };

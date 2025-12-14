@@ -1,4 +1,4 @@
-import { useGoogleLogin } from '@react-oauth/google';
+
 import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
 
 // 1. CẤU HÌNH API URL
@@ -17,7 +17,7 @@ interface AuthContextType {
     user: User | null;
     loading: boolean;
     login: (email: string, plainPassword: string) => Promise<void>;
-    loginWithGoogle: () => void;
+    loginWithGoogle: (token: string) => Promise<void>;
     register: (email: string, plainPassword: string, name: string) => Promise<void>;
     logout: () => Promise<void>;
     checkAuth: () => Promise<void>;
@@ -30,36 +30,32 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const [loading, setLoading] = useState(true);
 
     // --- A. GOOGLE LOGIN ---
-    const loginWithGoogle = useGoogleLogin({
-        onSuccess: async (tokenResponse) => {
-            try {
-                setLoading(true);
-                const response = await fetch(`${API_URL}/api/auth/google`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    credentials: 'include', // Quan trọng để nhận cookie
-                    body: JSON.stringify({ token: tokenResponse.access_token }),
-                });
+    // --- A. GOOGLE LOGIN ---
+    const loginWithGoogle = async (token: string) => {
+        try {
+            setLoading(true);
+            const response = await fetch(`${API_URL}/api/auth/google`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include', // Quan trọng để nhận cookie
+                body: JSON.stringify({ token }),
+            });
 
-                const data = await response.json();
+            const data = await response.json();
 
-                if (!response.ok) {
-                    throw new Error(data.message || 'Google Login failed');
-                }
-
-                setUser(data.user);
-            } catch (error) {
-                console.error("Google Login Backend Error:", error);
-                alert("Đăng nhập Google thất bại!");
-            } finally {
-                setLoading(false);
+            if (!response.ok) {
+                throw new Error(data.message || 'Google Login failed');
             }
-        },
-        onError: () => {
-            console.log('Google Login Failed from Popup');
+
+            setUser(data.user);
+        } catch (error) {
+            console.error("Google Login Backend Error:", error);
+            alert("Đăng nhập Google thất bại!");
+            throw error;
+        } finally {
             setLoading(false);
         }
-    });
+    };
 
     // --- B. LOGIN THƯỜNG ---
     const login = async (email: string, plainPassword: string) => {

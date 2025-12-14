@@ -7,6 +7,9 @@ export default function NavBar() {
   const [open, setOpen] = useState(false);
   const { user, logout } = useAuth();
 
+  // 👇 LOGIC: Nếu có avatar từ DB (Google) thì dùng, không thì dùng icon mặc định
+  const avatarSrc = user?.avatar || userIcon;
+
   return (
     <div className="fixed inset-x-0 top-4 z-50 flex justify-center">
       <nav
@@ -25,151 +28,74 @@ export default function NavBar() {
             {/* Logo */}
             <div className="flex items-center mr-8">
               <a href="/" className="flex items-center gap-2">
-                <img
-                  src={logo}
-                  alt="logo"
-                  className="h-8 sm:h-10 md:h-12"
-                />
+                <img src={logo} alt="logo" className="h-8 sm:h-10 md:h-12" />
               </a>
             </div>
 
             {/* Menu desktop */}
             <div className="hidden md:flex flex-1 justify-center gap-10 items-center">
-              <a
-                href="/about"
-                className="inline-block font-medium 
-                          text-black hover:underline 
-                          underline-offset-4"
-              >
-                About Us
-              </a>
+              <a href="/about" className="text-black hover:underline underline-offset-4 font-medium">About Us</a>
+              <a href="/chat" className="text-black hover:underline underline-offset-4 font-medium">Get started</a>
 
-              <a
-                href="/chat"
-                className="inline-block font-medium 
-                          text-black hover:underline 
-                          underline-offset-4"
-              >
-                Get started
-              </a>
-
-              {/* Only show Login / Sign Up when not logged in */}
               {!user && (
                 <>
-                  <a
-                    href="/login"
-                    className="inline-block font-medium 
-                              text-black hover:underline 
-                              underline-offset-4"
-                  >
-                    Login
-                  </a>
-
-                  <a
-                    href="/register"
-                    className="inline-block font-medium 
-                              text-black hover:underline 
-                              underline-offset-4"
-                  >
-                    Sign Up
-                  </a>
+                  <a href="/login" className="text-black hover:underline underline-offset-4 font-medium">Login</a>
+                  <a href="/register" className="text-black hover:underline underline-offset-4 font-medium">Sign Up</a>
                 </>
               )}
 
-              {/* If logged in: show User + Logout */}
               {user && (
                 <div className="flex items-center gap-6">
                   <a href="/dashboard" className="flex items-center gap-2">
+                    {/* 👇 ẢNH AVATAR TRÒN */}
                     <img
-                      src={userIcon}
-                      alt="userIcon"
-                      className="h-8 sm:h-10 md:h-12 rounded-full"
+                      src={avatarSrc}
+                      alt="User Avatar"
+                      className="h-8 w-8 sm:h-10 sm:w-10 md:h-12 md:w-12 rounded-full object-cover border border-gray-300"
                     />
                   </a>
-                  <button
-                    onClick={logout}
-                    className="inline-block font-medium 
-                              text-black-600 hover:underline 
-                              underline-offset-4"
-                  >
+                  <button onClick={logout} className="text-black-600 hover:underline underline-offset-4 font-medium">
                     Logout
                   </button>
                 </div>
               )}
             </div>
 
-            {/* Toggle mobile */}
+            {/* Mobile Toggle */}
             <button
-              className="inline-flex items-center 
-                        justify-center rounded-md 
-                        p-2 text-black 
-                        hover:bg-gray-100 md:hidden"
+              className="md:hidden inline-flex items-center justify-center rounded-md p-2 text-black hover:bg-gray-100"
               onClick={() => setOpen((prev) => !prev)}
-              aria-label="Toggle navigation"
             >
               <span className="text-2xl leading-none">☰</span>
             </button>
           </div>
 
           {/* Menu mobile */}
-          <div
-            className={`md:hidden transition-all duration-200
-              ${open ? "max-h-80 opacity-100 py-3" : "max-h-0 opacity-0 py-0"}
-            `}
-          >
+          <div className={`md:hidden transition-all duration-200 ${open ? "max-h-80 opacity-100 py-3" : "max-h-0 opacity-0 py-0"}`}>
             <div className="flex flex-col gap-3 border-t border-gray-200 pt-3">
-              <a
-                href="/about"
-                className="inline-block font-medium 
-                          text-black hover:underline 
-                          underline-offset-4 text-center"
-              >
-                About Us
-              </a>
+              <a href="/about" className="text-center text-black hover:underline underline-offset-4 font-medium">About Us</a>
 
-              {/* Mobile: also only shows Login / Sign Up when not logged in */}
               {!user && (
                 <>
-                  <a
-                    href="/login"
-                    className="inline-block font-medium 
-                              text-black hover:underline 
-                              underline-offset-4 text-center"
-                  >
-                    Login
-                  </a>
-
-                  <a
-                    href="/register"
-                    className="inline-block font-medium 
-                              text-black hover:underline 
-                              underline-offset-4 text-center"
-                  >
-                    Sign Up
-                  </a>
+                  <a href="/login" className="text-center text-black hover:underline underline-offset-4 font-medium">Login</a>
+                  <a href="/register" className="text-center text-black hover:underline underline-offset-4 font-medium">Sign Up</a>
                 </>
               )}
 
               {user && (
                 <div className="flex flex-col items-center gap-2">
                   <span className="font-medium text-black">
-                    {user.Email}
+                    {/* Hiển thị Email hoặc Name */}
+                    {user.email || user.name}
                   </span>
-
-                  <a href="/dashboard" className="flex items-center gap-2">
+                  <a href="/dashboard">
                     <img
-                      src={userIcon}
-                      alt="userIcon"
-                      className="h-8 sm:h-10 md:h-12 rounded-full"
+                      src={avatarSrc}
+                      alt="User Avatar"
+                      className="h-10 w-10 sm:h-12 sm:w-12 rounded-full object-cover border border-gray-300"
                     />
                   </a>
-
-                  <button
-                    onClick={logout}
-                    className="inline-block font-medium 
-                              text-red-600 hover:underline 
-                              underline-offset-4"
-                  >
+                  <button onClick={logout} className="text-red-600 hover:underline underline-offset-4 font-medium">
                     Logout
                   </button>
                 </div>
