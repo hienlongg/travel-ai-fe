@@ -1,4 +1,5 @@
 //import { ImageWithFallback } from "./figma/ImageWithFallback";
+import { useNavigate } from "react-router-dom";
 import {
   Palmtree,
   Theater,
@@ -67,6 +68,8 @@ const interests = [
 ];
 
 export function HowItWorks() {
+  const navigate = useNavigate();
+
   return (
     <section className="py-24 relative overflow-hidden bg-slate-50/50">
       {/* Background Color Blocks */}
@@ -77,7 +80,7 @@ export function HowItWorks() {
         <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-amber-50 rounded-tr-[100px] opacity-60"></div>
         {/* Center Accent Block */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1000px] h-[400px] bg-white rounded-full blur-3xl opacity-40"></div>
-        
+
         {/* Grid Pattern Overlay */}
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]"></div>
       </div>
@@ -148,7 +151,7 @@ export function HowItWorks() {
                     />
                     <div className="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors"></div>
                     <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-black/40">
-                       <Icon className="w-6 h-6 text-white drop-shadow-md" />
+                      <Icon className="w-6 h-6 text-white drop-shadow-md" />
                     </div>
                   </div>
                 );
@@ -164,7 +167,10 @@ export function HowItWorks() {
                   className="flex-1 outline-none bg-transparent text-slate-700 placeholder:text-slate-400"
                   disabled
                 />
-                <button className="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center hover:bg-orange-600 transition-all duration-300 transform hover:scale-105 shadow-lg shadow-orange-500/30">
+                <button
+                  onClick={() => navigate('/chat')}
+                  className="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center hover:bg-orange-600 transition-all duration-300 transform hover:scale-105 shadow-lg shadow-orange-500/30 cursor-pointer"
+                >
                   <ArrowRight className="w-5 h-5 text-white" />
                 </button>
               </div>

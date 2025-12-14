@@ -1,4 +1,5 @@
 //import { ImageWithFallback } from "./figma/ImageWithFallback";
+import { useNavigate } from "react-router-dom";
 import { Sparkles, MapPin, Calendar, Camera } from "lucide-react";
 
 const recommendations = [
@@ -40,6 +41,8 @@ const itineraryItems = [
 ];
 
 export function TailoredRecommendations() {
+  const navigate = useNavigate();
+
   return (
     <section className="py-32 bg-white relative overflow-hidden">
       {/* Background decoration */}
@@ -74,9 +77,8 @@ export function TailoredRecommendations() {
                     key={index}
                     className="bg-white/80 backdrop-blur-md rounded-2xl shadow-lg border border-white/50 overflow-hidden flex items-center gap-4 p-4 transition-all duration-500 hover:shadow-xl hover:scale-105 hover:bg-white"
                     style={{
-                      transform: `translateX(${index * 20}px) rotate(${
-                        index * -2
-                      }deg)`,
+                      transform: `translateX(${index * 20}px) rotate(${index * -2
+                        }deg)`,
                       position: index > 0 ? "absolute" : "relative",
                       top: index > 0 ? `${index * 80}px` : "auto",
                       zIndex: recommendations.length - index,
@@ -125,13 +127,12 @@ export function TailoredRecommendations() {
               Travel Diary
               <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-slate-800 to-gray-900">
-                From Your Photos
+                From Your Journeys
               </span>
             </h2>
             <p className="text-slate-600 text-lg leading-relaxed mb-12 font-light">
-              Upload your photo - we’ll generate a personalized travel diary
-              entry based on the scene, mood, and location. Perfect for trip
-              memories or social posts.
+              Type a place name or address – we’ll save it as a diary entry with time and location.
+              Add optional notes to capture what you did, how you felt, or any special moments.
             </p>
 
             {/* Trip plan mockup */}
@@ -236,7 +237,10 @@ export function TailoredRecommendations() {
                   </div>
                 ))}
 
-                <button className="w-full py-3.5 border border-dashed border-gray-300 text-gray-900 rounded-xl text-sm font-medium hover:bg-gray-50 hover:border-gray-400 transition-all flex items-center justify-center gap-2">
+                <button
+                  onClick={() => navigate('/travellog')}
+                  className="w-full py-3.5 border border-dashed border-gray-300 text-gray-900 rounded-xl text-sm font-medium hover:bg-gray-50 hover:border-gray-400 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                >
                   <span>+</span>
                   Add memories
                 </button>

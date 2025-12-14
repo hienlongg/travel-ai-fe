@@ -18,6 +18,10 @@ export function InputBar({ onSendMessage, disabled = false }: InputBarProps) {
       setInputValue("");
       setSelectedImage(null);
       setSelectedImageFile(null);
+      // Reset file input to allow selecting the same file again
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
     }
   };
 
@@ -37,7 +41,7 @@ export function InputBar({ onSendMessage, disabled = false }: InputBarProps) {
         setSelectedImage(event.target?.result as string);
       };
       reader.readAsDataURL(file);
-      
+
       // Store the file to be uploaded on send
       setSelectedImageFile(file);
     }

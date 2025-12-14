@@ -1,7 +1,10 @@
 //import { ImageWithFallback } from "./figma/ImageWithFallback";
+import { useNavigate } from "react-router-dom";
 import { Heart, Bookmark, ArrowRight } from "lucide-react";
 
 export function PopularItineraries() {
+  const navigate = useNavigate();
+
   return (
     <section className="py-32 bg-slate-50 relative">
       <div className="container mx-auto px-12">
@@ -62,7 +65,10 @@ export function PopularItineraries() {
 
               {/* Action buttons */}
               <div className="p-6 pt-0 space-y-3">
-                <button className="w-full py-4 bg-gray-50 text-gray-900 rounded-2xl font-semibold hover:bg-gray-100 transition-colors flex items-center justify-center gap-2 group/btn">
+                <button
+                  onClick={() => navigate('/chat')}
+                  className="w-full py-4 bg-gray-50 text-gray-900 rounded-2xl font-semibold hover:bg-gray-100 transition-colors flex items-center justify-center gap-2 group/btn cursor-pointer"
+                >
                   <span className="text-xl group-hover/btn:rotate-90 transition-transform duration-300">
                     +
                   </span>
@@ -105,7 +111,10 @@ export function PopularItineraries() {
               create a journey that’s uniquely yours.
             </p>
 
-            <button className="group flex items-center gap-3 px-8 py-4 bg-slate-900 text-white rounded-full font-medium hover:bg-slate-800 transition-all hover:shadow-lg hover:-translate-y-1">
+            <button
+              onClick={() => navigate('/chat')}
+              className="group flex items-center gap-3 px-8 py-4 bg-slate-900 text-white rounded-full font-medium hover:bg-slate-800 transition-all hover:shadow-lg hover:-translate-y-1 cursor-pointer"
+            >
               Explore your itineraries
               <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
             </button>

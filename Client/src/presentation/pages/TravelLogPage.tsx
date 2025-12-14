@@ -2,12 +2,8 @@ import { useEffect, useState } from "react";
 import Sidebar from "../components/Common/SideBar";
 import TravelLog from "../components/TravelLogPage/TravelLog";
 import MapView from "../components/TravelLogPage/MapView";
-import {
-  INITIAL_DATA,
-  type LocationItem,
-} from "../../data/TravelLogPage/travelData";
-
 import type {
+  LocationItem,
   TravelLogLocation,
   TravelLogGetResponse,
   TravelLogAddVisitedResponse,
@@ -17,10 +13,10 @@ import type {
 const API_BASE =
   import.meta.env.VITE_API_BASE_URL ?? "http://localhost:5000";
 
-/**
- * Map a backend TravelLogLocation to the UI LocationItem type.
- * This keeps the TravelLog components independent from backend structure.
- */
+/*
+- Map a backend TravelLogLocation to the UI LocationItem type.
+- This keeps the TravelLog components independent from backend structure.
+*/
 function mapBackendLocationToLocationItem(
   loc: TravelLogLocation
 ): LocationItem {
@@ -30,11 +26,13 @@ function mapBackendLocationToLocationItem(
     id: generatedId,
     name: loc.name,
     address: loc.address,
-    category: "Attractions", // Default category for backend locations
+    // category: "Attractions", // Default category for backend locations
     imageUrls: loc.imageUrl ? [loc.imageUrl] : [],
     isFavorite: false,
     lat: loc.lat,
     lng: loc.lng,
+    slug: loc.slug,
+    notes: loc.notes,
   };
 }
 
@@ -46,9 +44,7 @@ export default function TravelLogPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // ---------------------------------------------------------------------------
   // Load travel log from backend on first render
-  // ---------------------------------------------------------------------------
   useEffect(() => {
     let isMounted = true;
 
@@ -60,7 +56,6 @@ export default function TravelLogPage() {
           credentials: "include",
         });
 
-        // Nếu không OK thì đọc text để debug, ĐỪNG .json() liền
         if (!res.ok) {
           const text = await res.text();
           console.error("Travel log failed:", res.status, text);
@@ -93,8 +88,8 @@ export default function TravelLogPage() {
           err?.message ??
           "Failed to load travel log from server, using demo data."
         );
-        setLocations(INITIAL_DATA);
-        setVisitedCount(INITIAL_DATA.length);
+        setLocations([]);
+        setVisitedCount(0);
       } finally {
         if (isMounted) setLoading(false);
       }
@@ -107,13 +102,38 @@ export default function TravelLogPage() {
     };
   }, []);
 
-  // ---------------------------------------------------------------------------
   // CRUD actions on local state (favorite, delete, add images)
-  // ---------------------------------------------------------------------------
+  const handleDelete = async (id: number) => {
+    const item = locations.find((l) => l.id === id);
+    if (!item) return;
 
-  const handleDelete = (id: number) => {
-    if (window.confirm("Delete this place?")) {
-      setLocations((prev) => prev.filter((item) => item.id !== id));
+    if (window.confirm(`Delete "${item.name}"?`)) {
+      // 1. Optimistic update (remove from UI immediately)
+      setLocations((prev) => prev.filter((i) => i.id !== id));
+      setVisitedCount(prev => Math.max(0, prev - 1));
+
+      // 2. Call Backend API if slug exists (backend may not support DELETE yet)
+      if (item.slug) {
+        try {
+          const res = await fetch(`${API_BASE}/api/travel-log/visited/${item.slug}`, {
+            method: 'DELETE',
+            credentials: 'include'
+          });
+
+          if (!res.ok) {
+            // Backend might not support DELETE yet - just log warning
+            console.warn(`Delete API returned ${res.status}. Item removed from UI only.`);
+          } else {
+            console.log(`Successfully deleted ${item.name} from server`);
+          }
+        } catch (err) {
+          // Network error or backend not available - item still removed from UI
+          console.warn("Delete API call failed (backend may not support it yet):", err);
+        }
+      } else {
+        // No slug means it's a local-only item (e.g., from INITIAL_DATA)
+        console.log("Item has no slug, removed from UI only");
+      }
     }
   };
 
@@ -136,29 +156,87 @@ export default function TravelLogPage() {
     );
   };
 
-  /**
-   * Add a new visited location by name.
-   * This calls the backend Phase 3 endpoint which resolves the place,
-   * enriches it (CSV + OSM + Google CSE) and stores it in MongoDB.
-   */
+  const handleUpdateNotes = async (id: number, notes: string) => {
+    const item = locations.find((l) => l.id === id);
+    if (!item) return;
+
+    // 1. Optimistic update (update UI immediately)
+    setLocations((prev) =>
+      prev.map((loc) =>
+        loc.id === id ? { ...loc, notes } : loc
+      )
+    );
+
+    // 2. Call backend API if slug exists
+    if (item.slug) {
+      try {
+        const res = await fetch(`${API_BASE}/api/travel-log/visited/${item.slug}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ note: notes })
+        });
+
+        if (!res.ok) {
+          console.warn(`Failed to update notes on server: ${res.status}`);
+        } else {
+          console.log(`Successfully updated notes for ${item.name}`);
+        }
+      } catch (err) {
+        console.warn("Failed to update notes on server:", err);
+      }
+    } else {
+      console.log("Item has no slug, notes saved locally only");
+    }
+  };
+
+  // Helper to autocorrect location name using OpenStreetMap Nominatim
+  const resolveLocationName = async (query: string): Promise<string> => {
+    try {
+      const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&limit=1&addressdetails=1`;
+      const res = await fetch(url, {
+        headers: {
+          "Accept-Language": "vi-VN,vi;q=0.9,en;q=0.8"
+        }
+      });
+      const data = await res.json();
+
+      if (data && data.length > 0 && data[0].display_name) {
+        // Get the first part of the display name (usually the place name)
+        const firstName = data[0].display_name.split(',')[0].trim();
+        return firstName || query;
+      }
+    } catch (e) {
+      console.warn("Name resolution failed, using original input:", e);
+    }
+    return query;
+  };
+
+/*
+- Add a new visited location by name.
+- This calls the backend Phase 3 endpoint which resolves the place,
+- Enriches it (CSV + OSM + Google CSE) and stores it in MongoDB.
+*/
   const handleAddVisitedByName = async (name: string) => {
     const trimmed = name.trim();
     if (!trimmed) return;
+
+    // Autocorrect name
+    const resolvedName = await resolveLocationName(trimmed);
 
     try {
       const res = await fetch(`${API_BASE}/api/travel-log/visited`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ name: trimmed }),
+        body: JSON.stringify({ name: resolvedName }),
       });
 
       const data: TravelLogAddVisitedResponse = await res.json();
 
       if (!data.success || !data.location) {
-        throw new Error(
-          data.error || "The location is invalid or could not be found."
-        );
+        const errorMsg = data.error || "The location could not be found or is invalid.";
+        throw new Error(errorMsg);
       }
 
       const newItem = mapBackendLocationToLocationItem(data.location);
@@ -169,8 +247,14 @@ export default function TravelLogPage() {
         typeof data.visitedCount === "number" ? data.visitedCount : prev + 1
       );
     } catch (err: any) {
-      console.error(err);
-      alert(err?.message || "Failed to add visited location");
+      console.error("Failed to add visited location:", err);
+
+      // Show user-friendly error message
+      const userMessage = err?.message?.includes("invalid") || err?.message?.includes("not be found")
+        ? `Could not find "${resolvedName}". Please try:\n• A more specific name (e.g., "Bitexco Tower" instead of "tower")\n• A well-known landmark or city name\n• Checking the spelling`
+        : `Failed to add location: ${err?.message || "Unknown error"}`;
+
+      alert(userMessage);
     }
   };
 
@@ -182,13 +266,19 @@ export default function TravelLogPage() {
       </div>
 
       {/* 2. LIST (Center) */}
-      <div className="flex-1 bg-gray-50 p-6 overflow-y-auto flex justify-center items-start">
+      <div className="flex-1 bg-gray-50 p-6 overflow-y-auto flex items-start">
+        {error && (
+          <div className="mb-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded">
+            {error}
+          </div>
+        )}
         <TravelLog
           isParentModalOpen={isSidebarModalOpen}
           locations={locations}
           onDelete={handleDelete}
           onToggleFavorite={handleToggleFavorite}
           onAddImages={handleAddImages}
+          onUpdateNotes={handleUpdateNotes}
           onAddVisitedByName={handleAddVisitedByName}
           loading={loading}
           visitedCount={visitedCount}
@@ -196,16 +286,11 @@ export default function TravelLogPage() {
       </div>
 
       {/* 3. MAP (Right) */}
-      <div className="flex-1 h-full relative z-0 min-w-0 bg-gray-100 rounded-4xl overflow-hidden">
+      <div className="flex-1 h-full relative z-0 
+                      min-w-0 bg-gray-100 rounded-4xl 
+                      overflow-hidden">
         <MapView locations={locations} />
       </div>
-
-      {/* Optional simple error badge */}
-      {error && (
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-red-500 text-white text-xs px-3 py-1 rounded-full shadow">
-          {error}
-        </div>
-      )}
     </div>
   );
 }

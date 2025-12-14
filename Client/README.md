@@ -1,20 +1,31 @@
 # VoyAIage Client 🌍✈️
 
-A modern, responsive web application for tourism consultation and travel planning, built with React, TypeScript, and Material-UI.
+A modern, responsive web application for AI-powered tourism consultation, travel planning, and sharing travel experiences.
 
 ## ✨ Features
 
-- **Interactive Tourism Consultation** - Get personalized travel recommendations
-- **Real-time Chat Interface** - Seamless communication with AI-powered travel advisors
-- **Responsive Design** - Beautiful UI that works on all devices
-- **Modern Tech Stack** - Built with the latest web technologies
+### Core Features
+- **AI Travel Chatbot** - Get personalized travel recommendations with intelligent location extraction and interactive maps
+- **Travel Log** - Track and manage your visited places with notes and photos
+- **Post Creation & Sharing** - Create and share travel posts with the community
+- **Inspiration Feed** - Discover travel content and posts from other travelers
+- **Dashboard** - Manage your own posts and travel content
+- **Saved Posts** - Bookmark and organize posts you want to revisit
+- **Interactive Maps** - View locations on beautiful MapLibre-powered maps
+- **User Authentication** - Secure login and registration system
+
+### User Experience
+- **Responsive Design** - Beautiful UI that works seamlessly on all devices
+- **Real-time Chat** - Smooth streaming responses from AI travel advisor
+- **Rich Content** - Markdown support for formatted travel stories
+- **Modern UI** - Clean, intuitive interface with Material-UI components
 
 ## 🚀 Quick Start
 
 ### Prerequisites
 
-- Node.js 18+ and npm/yarn
-- Backend server running (see `../Server/README.md`)
+- Node.js 18+ and npm
+- Backend API server running
 
 ### Installation
 
@@ -43,7 +54,7 @@ The application will be available at `http://localhost:5173`
 ## 🛠️ Tech Stack
 
 ### Core
-- **React 18** - Modern UI library with hooks
+- **React 19** - Modern UI library with latest features
 - **TypeScript** - Type-safe JavaScript
 - **Vite** - Lightning-fast build tool
 
@@ -53,8 +64,14 @@ The application will be available at `http://localhost:5173`
 - **Tailwind CSS v4** - Utility-first CSS framework
 - **Lucide React** - Beautiful icon library
 
-### Routing
+### Maps & Content
+- **MapLibre GL** - Interactive, customizable maps
+- **React Markdown** - Render markdown content
+- **Remark GFM** - GitHub Flavored Markdown support
+
+### Routing & HTTP
 - **React Router v6** - Declarative routing for React
+- **Axios** - HTTP client for API requests
 
 ### Development Tools
 - **ESLint** - Code linting and quality
@@ -65,19 +82,45 @@ The application will be available at `http://localhost:5173`
 ```
 Client/
 ├── src/
-│   ├── assets/          # Static assets (images, fonts, etc.)
-│   ├── components/      # Reusable UI components
-│   ├── pages/          # Page components
-│   ├── hooks/          # Custom React hooks
-│   ├── utils/          # Utility functions
-│   ├── types/          # TypeScript type definitions
-│   ├── App.tsx         # Root application component
-│   └── main.tsx        # Application entry point
-├── public/             # Public static files
-├── index.html          # HTML template
-├── vite.config.ts      # Vite configuration
-└── tsconfig.json       # TypeScript configuration
+│   ├── app/                    # Application core
+│   │   ├── providers/          # Context providers (Auth, etc.)
+│   │   ├── routes.tsx          # Route definitions
+│   │   └── App.tsx             # Root component
+│   ├── presentation/           # UI layer
+│   │   ├── components/         # Reusable components
+│   │   │   ├── Auth/           # Login/Register forms
+│   │   │   ├── ChatbotPage/    # Chat interface components
+│   │   │   ├── common/         # Shared UI components
+│   │   │   ├── LandingPage/    # Landing page sections
+│   │   │   └── ...
+│   │   ├── pages/              # Page components
+│   │   └── style/              # Global styles
+│   ├── config/                 # Configuration files
+│   ├── types/                  # TypeScript type definitions
+│   ├── utils/                  # Utility functions & API clients
+│   ├── assets/                 # Static assets
+│   └── main.tsx                # Application entry point
+├── public/                     # Public static files
+├── index.html                  # HTML template
+├── vite.config.ts              # Vite configuration
+└── tsconfig.json               # TypeScript configuration
 ```
+
+## 🗺️ Application Routes
+
+| Route | Page | Description |
+|-------|------|-------------|
+| `/` | Landing Page | Home page with app introduction |
+| `/chat` | Chatbot Page | AI travel consultation interface |
+| `/login` | Login Page | User authentication |
+| `/register` | Register Page | New user registration |
+| `/travellog` | Travel Log | Personal travel history |
+| `/create` | Create Post | Create new travel post |
+| `/inspiration` | Inspiration | Browse community posts |
+| `/saved` | Saved Posts | View bookmarked posts |
+| `/dashboard` | Dashboard | Manage your posts |
+| `/post/:postId` | Post Detail | View individual post with map |
+| `/aboutus` | About Us | Information about VoyAIage |
 
 ## 🔧 Configuration
 
@@ -103,18 +146,23 @@ To enable Google Login functionality:
 
 ### Connecting to Backend
 
-The client communicates with the backend API for authentication and data. Ensure the backend server is running before starting the client.
+The client communicates with a Flask backend API for:
+- User authentication (login/register/logout)
+- Chat message processing with AI
+- Post management (create/read/update/delete)
+- Travel log management
+- Saved posts functionality
 
-**Backend API URL:** `http://localhost:5000` (development)
+**Default API URL:** `http://localhost:5000` (development)
 
 ## 🎨 Styling
 
-This project uses a combination of:
-- **Tailwind CSS** for utility-first styling
-- **Material-UI** for pre-built components
-- **Emotion** for component-level styling
+This project uses a hybrid styling approach:
+- **Tailwind CSS v4** - Utility-first styling for rapid development
+- **Material-UI** - Pre-built, accessible components
+- **Emotion** - Component-level CSS-in-JS for custom styling
 
-## 📱 Responsive Design (later)
+## 📱 Responsive Design
 
 The application is fully responsive and optimized for:
 - Mobile devices (320px+)
@@ -126,7 +174,7 @@ The application is fully responsive and optimized for:
 
 ### Code Quality
 
-We use ESLint with TypeScript support to maintain code quality:
+Run ESLint to check code quality:
 
 ```bash
 npm run lint
@@ -154,10 +202,11 @@ The production build will be output to the `dist/` directory.
 
 ## 🔐 Authentication
 
-The client integrates with the backend authentication system:
-- Session-based authentication
-- Secure cookie handling
+The client uses session-based authentication:
+- Secure cookie handling with `withCredentials`
 - Automatic session persistence
+- Protected routes for authenticated users
+- Auth context provider for global auth state
 
 ## 📄 License
 
@@ -169,4 +218,4 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 
 ---
 
-**Note:** This is the frontend client for VoyAIage. For backend setup, see [`../Server/README.md`](../Server/README.md).
+**VoyAIage** - Your AI-powered travel companion 🌍✈️

@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { MessageBubble } from "../ChatbotPage/MessageBubble";
 import { InputBar } from "../ChatbotPage/InputBar";
-import { type BackendLocation } from "../../../types/location";
+import { type SuggestedLocation } from "../../../types/location";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
 
@@ -15,7 +15,7 @@ interface Message {
 }
 
 interface ChatWindowProps {
-  onLocationUpdate?: (location: string, locations?: BackendLocation[]) => void;
+  onLocationUpdate?: (location: string, locations?: SuggestedLocation[]) => void;
 }
 
 export function ChatWindow({ onLocationUpdate }: ChatWindowProps) {
@@ -40,10 +40,10 @@ export function ChatWindow({ onLocationUpdate }: ChatWindowProps) {
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Auto scroll to bottom when new message is added
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
+
 
   const sendMessageToAPI = async (messageText: string, imageFile?: File): Promise<void> => {
     const botMessageId = Date.now() + 1;
@@ -218,10 +218,10 @@ export function ChatWindow({ onLocationUpdate }: ChatWindowProps) {
         prev.map((msg) =>
           msg.id === botMessageId
             ? {
-                ...msg,
-                text: `❌ ${errorMessage}. Vui lòng thử lại sau.`,
-                isStreaming: false,
-              }
+              ...msg,
+              text: `❌ ${errorMessage}. Vui lòng thử lại sau.`,
+              isStreaming: false,
+            }
             : msg
         )
       );

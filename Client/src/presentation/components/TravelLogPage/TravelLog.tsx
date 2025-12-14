@@ -1,11 +1,6 @@
 import React, { useState, type MouseEvent } from "react";
-import type { LocationItem } from "../../../data/TravelLogPage/travelData";
+import type { LocationItem } from "../../../types/location";
 import LocationCard from "./LocationCard";
-
-const SECTIONS = [
-  { id: "favorites", label: "Favorites", icon: "❤️" },
-  { id: "all", label: "All places", icon: "📍" },
-];
 
 interface TravelLogProps {
   isParentModalOpen?: boolean;
@@ -13,6 +8,7 @@ interface TravelLogProps {
   onDelete: (id: number) => void;
   onToggleFavorite: (id: number) => void;
   onAddImages: (id: number, files: File[]) => void;
+  onUpdateNotes: (id: number, notes: string) => void;
 
   // Phase 3: call backend to add a visited place by name
   onAddVisitedByName: (name: string) => Promise<void> | void;
@@ -34,27 +30,25 @@ const TravelLog: React.FC<TravelLogProps> = ({
   onDelete,
   onToggleFavorite,
   onAddImages,
+  onUpdateNotes,
   onAddVisitedByName,
   loading = false,
   visitedCount,
 }) => {
-  const [activeSection, setActiveSection] = useState<"favorites" | "all">(
-    "favorites"
-  );
   const [searchQuery, setSearchQuery] = useState("");
 
-  // Add-place modal
+  // ADD PLACE MODAL
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [newName, setNewName] = useState("");
 
-  // Image lightbox
+  // IMAGE LIGHTBOX
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxImages, setLightboxImages] = useState<string[]>([]);
   const [lightboxIndex, setLightboxIndex] = useState(0);
 
   const shouldHideFixedElements = isModalOpen || isParentModalOpen;
 
-  // ---------- lightbox handlers ----------
+  // LIGHTBOX HANDLERS
   const openLightbox = (images: string[], index: number) => {
     setLightboxImages(images);
     setLightboxIndex(index);
@@ -77,8 +71,8 @@ const TravelLog: React.FC<TravelLogProps> = ({
     );
   };
 
-  // ---------- data helpers ----------
-  const getSectionData = (sectionId: "favorites" | "all") => {
+  // DATA HELPERS
+  const getSectionData = () => {
     const q = searchQuery.toLowerCase();
     const filtered = locations.filter(
       (item) =>
@@ -86,21 +80,10 @@ const TravelLog: React.FC<TravelLogProps> = ({
         item.address.toLowerCase().includes(q)
     );
 
-    if (sectionId === "favorites") {
-      return filtered.filter((l) => l.isFavorite);
-    }
     return filtered;
   };
 
-  const scrollToSection = (id: "favorites" | "all") => {
-    setActiveSection(id);
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  };
-
-  // ---------- add-place modal ----------
+  // ADD PLACE MODAL
   const handleSaveNewLocation = async () => {
     const trimmed = newName.trim();
     if (!trimmed) return;
@@ -113,30 +96,39 @@ const TravelLog: React.FC<TravelLogProps> = ({
     setNewName("");
   };
 
-  // ---------- render ----------
+  // RENDER
   return (
-    <div className="h-full flex flex-col relative">
+    <div className="h-full w-full flex flex-col relative">
       {/* HEADER */}
       <div
         className={`${shouldHideFixedElements ? "absolute z-0" : "sticky z-50"
-          } top-0 bg-white/95 backdrop-blur-md pt-4 shadow-sm border-b border-gray-100 transition-all`}
+          } top-0 bg-white/95 backdrop-blur-md pt-4 
+            shadow-sm border-b border-gray-100 transition-all`}
       >
-        <div className="px-4 sm:px-8 mx-auto">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+        <div className="w-full px-4 sm:px-8">
+          <div className="flex flex-col sm:flex-row sm:items-center 
+                          justify-between gap-4 mb-4">
             <h1 className="text-xl font-bold flex items-center gap-2 cursor-pointer">
               Travel Log
               {typeof visitedCount === "number" && (
-                <span className="text-xs font-normal text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
+                <span className="text-xs font-normal text-gray-500 
+                                 bg-gray-100 px-2 py-1 rounded-full">
                   {visitedCount} places
                 </span>
               )}
+
               {loading && (
-                <span className="text-xs text-gray-400">Loading...</span>
+                <span className="text-xs text-gray-400">
+                  Loading...
+                </span>
               )}
             </h1>
 
             {/* Search box */}
-            <div className="flex items-center bg-gray-100 rounded-full px-4 py-2.5 w-full sm:w-80 transition-all focus-within:bg-white focus-within:shadow-md border border-transparent focus-within:border-gray-200">
+            <div className="flex items-center bg-gray-100 rounded-full 
+                            px-4 py-2.5 w-full sm:w-80 transition-all 
+                            focus-within:bg-white focus-within:shadow-md 
+                            border border-transparent focus-within:border-gray-200">
               <svg
                 className="w-5 h-5 text-gray-500 mr-2"
                 fill="none"
@@ -167,79 +159,47 @@ const TravelLog: React.FC<TravelLogProps> = ({
               )}
             </div>
           </div>
-
-          {/* Tabs: Favorites / All */}
-          <div className="flex gap-2 overflow-x-auto pb-3 scrollbar-hide">
-            {SECTIONS.map((sec) => (
-              <button
-                key={sec.id}
-                onClick={() =>
-                  scrollToSection(sec.id as "favorites" | "all")
-                }
-                className={`px-5 py-2 rounded-full text-sm font-bold whitespace-nowrap border flex items-center gap-2 transition-all ${activeSection === sec.id
-                    ? "bg-black text-white border-black scale-90 shadow-md"
-                    : "bg-white text-gray-600 border-gray-200 hover:bg-gray-50"
-                  }`}
-              >
-                <span>{sec.icon}</span> {sec.label}
-              </button>
-            ))}
-          </div>
         </div>
       </div>
 
       {/* FEED CONTENT */}
       <div className="flex-1 overflow-y-auto scrollbar-hide">
-        <div className="px-4 sm:px-8 mx-auto pt-6 space-y-10 pb-20">
-          {SECTIONS.map((section) => {
-            const data = getSectionData(section.id as "favorites" | "all");
-            if (searchQuery && data.length === 0) return null;
+        <div className="w-full px-4 sm:px-8 pt-6 space-y-10 pb-20">
+          {(() => {
+            const data = getSectionData();
+
+            if (searchQuery && data.length === 0) {
+              return (
+                <div className="text-center text-gray-500 py-10">
+                  No results found matching "{searchQuery}".
+                </div>
+              );
+            }
+
+            if (data.length === 0) {
+              return (
+                <div className="text-center text-gray-500 py-10">
+                  No visited places yet. Add one!
+                </div>
+              );
+            }
 
             return (
-              <section
-                key={section.id}
-                id={section.id}
-                className="scroll-mt-40"
-              >
-                <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
-                  {section.label}
-                  <span className="text-sm font-normal text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
-                    {data.length}
-                  </span>
-                </h2>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  {data.map((loc) => (
-                    <LocationCard
-                      key={loc.id}
-                      item={loc}
-                      onDelete={onDelete}
-                      onAddImages={onAddImages}
-                      onImageClick={openLightbox}
-                      onToggleFavorite={onToggleFavorite}
-                    />
-                  ))}
-
-                  {section.id === "favorites" &&
-                    data.length === 0 &&
-                    !searchQuery && (
-                      <div className="col-span-full py-8 text-center text-gray-400 border-2 border-dashed border-gray-100 rounded-2xl">
-                        <p>No favorites yet.</p>
-                      </div>
-                    )}
-                </div>
-              </section>
-            );
-          })}
-
-          {searchQuery &&
-            locations.filter((l) =>
-              l.name.toLowerCase().includes(searchQuery.toLowerCase())
-            ).length === 0 && (
-              <div className="text-center text-gray-500 py-10">
-                No results found.
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                {data.map((loc) => (
+                  <LocationCard
+                    key={loc.id}
+                    item={loc}
+                    onDelete={onDelete}
+                    onAddImages={onAddImages}
+                    onImageClick={openLightbox}
+                    onToggleFavorite={onToggleFavorite}
+                    onUpdateNotes={onUpdateNotes}
+                  />
+                ))}
               </div>
-            )}
+            );
+          })()}
         </div>
       </div>
 
@@ -253,7 +213,11 @@ const TravelLog: React.FC<TravelLogProps> = ({
             setNewName("");
             setIsModalOpen(true);
           }}
-          className="w-14 h-14 bg-black text-white rounded-full shadow-2xl flex items-center justify-center transition-all hover:scale-110 active:scale-95 border border-black hover:bg-white hover:text-black pointer-events-auto"
+          className="w-14 h-14 bg-black text-white rounded-full 
+                     shadow-2xl flex items-center justify-center 
+                     transition-all hover:scale-110 active:scale-95 
+                     border border-black hover:bg-white 
+                     hover:text-black pointer-events-auto"
           title="Add visited place"
         >
           <svg
@@ -275,12 +239,15 @@ const TravelLog: React.FC<TravelLogProps> = ({
       {/* LIGHTBOX MODAL */}
       {lightboxOpen && (
         <div
-          className="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center backdrop-blur-sm animate-fade-in"
+          className="fixed inset-0 z-[100] bg-black/95 
+                     flex items-center justify-center 
+                     backdrop-blur-sm animate-fade-in"
           onClick={closeLightbox}
         >
           <button
             onClick={closeLightbox}
-            className="absolute top-5 right-5 text-white/70 hover:text-white z-50 p-2"
+            className="absolute top-5 right-5 text-white/70 
+                       hover:text-white z-50 p-2"
           >
             <svg
               className="w-8 h-8"
@@ -297,7 +264,8 @@ const TravelLog: React.FC<TravelLogProps> = ({
             </svg>
           </button>
 
-          <div className="relative w-full h-full flex items-center justify-center p-4">
+          <div className="relative w-full h-full flex 
+                          items-center justify-center p-4">
             <img
               src={lightboxImages[lightboxIndex]}
               alt="Full"
@@ -309,7 +277,9 @@ const TravelLog: React.FC<TravelLogProps> = ({
               <>
                 <button
                   onClick={prevLightboxImage}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/10 hover:bg-white/20 text-white p-3 rounded-full backdrop-blur-md"
+                  className="absolute left-4 top-1/2 -translate-y-1/2 
+                             bg-white/10 hover:bg-white/20 text-white 
+                             p-3 rounded-full backdrop-blur-md"
                 >
                   <svg
                     className="w-6 h-6"
@@ -328,7 +298,9 @@ const TravelLog: React.FC<TravelLogProps> = ({
 
                 <button
                   onClick={nextLightboxImage}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/10 hover:bg-white/20 text-white p-3 rounded-full backdrop-blur-md"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 
+                             bg-white/10 hover:bg-white/20 text-white 
+                             p-3 rounded-full backdrop-blur-md"
                 >
                   <svg
                     className="w-6 h-6"
@@ -352,13 +324,18 @@ const TravelLog: React.FC<TravelLogProps> = ({
 
       {/* ADD PLACE MODAL */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 space-y-4">
-            <h2 className="text-xl font-bold">Add visited place</h2>
+        <div className="fixed inset-0 z-[100] flex items-center 
+                        justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-2xl shadow-2xl 
+                          w-full max-w-lg p-6 space-y-4">
+            <h2 className="text-xl font-bold">
+              Add visited place
+            </h2>
 
             <input
               type="text"
-              className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-blue-500 outline-none"
+              className="w-full px-4 py-3 rounded-xl border border-gray-200 
+                         focus:ring-2 focus:ring-blue-500 outline-none"
               placeholder="Type the place name you have visited..."
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
@@ -367,13 +344,18 @@ const TravelLog: React.FC<TravelLogProps> = ({
             <div className="flex gap-3 justify-end mt-4">
               <button
                 onClick={handleCloseModal}
-                className="px-5 py-2 text-gray-600 hover:bg-gray-100 rounded-lg"
+                className="px-5 py-2 text-gray-600 
+                           hover:bg-gray-100 rounded-lg 
+                           transition-all"
               >
                 Cancel
               </button>
+
               <button
                 onClick={handleSaveNewLocation}
-                className="px-6 py-2 bg-blue-600 text-white rounded-lg font-bold hover:bg-blue-700 shadow-lg shadow-blue-200"
+                className="px-6 py-2 bg-black text-white 
+                           rounded-lg font-bold hover:bg-gray-800 
+                           shadow-lg transition-all"
               >
                 Save
               </button>

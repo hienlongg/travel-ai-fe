@@ -5,6 +5,7 @@ import userIcon from "@/assets/userIcon.png";
 
 export default function NavBar() {
   const [open, setOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
   const { user, logout } = useAuth();
 
   // 👇 LOGIC: Nếu có avatar từ DB (Google) thì dùng, không thì dùng icon mặc định
@@ -34,8 +35,32 @@ export default function NavBar() {
 
             {/* Menu desktop */}
             <div className="hidden md:flex flex-1 justify-center gap-10 items-center">
-              <a href="/about" className="text-black hover:underline underline-offset-4 font-medium">About Us</a>
-              <a href="/chat" className="text-black hover:underline underline-offset-4 font-medium">Get started</a>
+              <a
+                href="/aboutus"
+                className="inline-block font-medium 
+                          text-black hover:underline 
+                          underline-offset-4"
+              >
+                About Us
+              </a>
+
+              <a
+                href="/inspiration"
+                className="inline-block font-medium 
+                          text-black hover:underline 
+                          underline-offset-4"
+              >
+                Inspiration
+              </a>
+
+              <a
+                href="/chat"
+                className="inline-block font-medium 
+                          text-black hover:underline 
+                          underline-offset-4"
+              >
+                Get started
+              </a>
 
               {!user && (
                 <>
@@ -47,7 +72,7 @@ export default function NavBar() {
               {user && (
                 <div className="flex items-center gap-6">
                   <a href="/dashboard" className="flex items-center gap-2">
-                    {/* 👇 ẢNH AVATAR TRÒN */}
+       
                     <img
                       src={avatarSrc}
                       alt="User Avatar"
@@ -57,6 +82,29 @@ export default function NavBar() {
                   <button onClick={logout} className="text-black-600 hover:underline underline-offset-4 font-medium">
                     Logout
                   </button>
+
+                  {/* Dropdown menu */}
+                  {userMenuOpen && (
+                  <div className="absolute right-0 top-full mt-3 w-40 bg-white 
+                                  border border-gray-200 rounded-xl shadow-lg py-2 flex flex-col">
+                    
+                    <a
+                      href="/dashboard"
+                      className="px-4 py-2 font-medium text-black 
+                                hover:underline underline-offset-4"
+                    >
+                      View Profile
+                    </a>
+
+                    <button
+                      onClick={logout}
+                      className="px-4 py-2 text-left font-medium text-black
+                                hover:underline underline-offset-4"
+                    >
+                      Logout
+                    </button>
+                  </div>
+                )}
                 </div>
               )}
             </div>
@@ -73,8 +121,25 @@ export default function NavBar() {
           {/* Menu mobile */}
           <div className={`md:hidden transition-all duration-200 ${open ? "max-h-80 opacity-100 py-3" : "max-h-0 opacity-0 py-0"}`}>
             <div className="flex flex-col gap-3 border-t border-gray-200 pt-3">
-              <a href="/about" className="text-center text-black hover:underline underline-offset-4 font-medium">About Us</a>
+              <a
+                href="/inspiration"
+                className="inline-block font-medium 
+                          text-black hover:underline 
+                          underline-offset-4 text-center"
+              >
+                Inspiration
+              </a>
 
+              <a
+                href="/aboutus"
+                className="inline-block font-medium 
+                          text-black hover:underline 
+                          underline-offset-4 text-center"
+              >
+                About Us
+              </a>
+
+              {/* Mobile: only shows Login / Sign Up when not logged in */}
               {!user && (
                 <>
                   <a href="/login" className="text-center text-black hover:underline underline-offset-4 font-medium">Login</a>
@@ -82,6 +147,7 @@ export default function NavBar() {
                 </>
               )}
 
+              {/* Mobile logged-in*/}
               {user && (
                 <div className="flex flex-col items-center gap-2">
                   <span className="font-medium text-black">
