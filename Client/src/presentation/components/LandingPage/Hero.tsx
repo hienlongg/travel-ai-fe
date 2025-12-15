@@ -26,10 +26,10 @@ export function Hero({ onStartChat }: HeroProps) {
   return (
     <div className="min-h-screen items-center relative bg-gradient-to-br from-orange-50 via-white to-amber-50 overflow-hidden">
       {/* Hero Content */}
-      <div className="relative container mx-auto px-12 pt-32 pb-24 z-10">
+      <div className="relative container mx-auto px-6 md:px-12 pt-24 md:pt-32 pb-16 md:pb-24 z-10">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/60 border border-orange-100 text-gray-900 text-sm font-medium mb-8 animate-fade-in-up backdrop-blur-sm">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/60 border border-orange-100 text-gray-900 text-sm font-medium mb-6 md:mb-8 animate-fade-in-up backdrop-blur-sm">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-orange-500"></span>
@@ -37,7 +37,7 @@ export function Hero({ onStartChat }: HeroProps) {
               AI-Powered Travel Planning
             </div>
             
-            <h1 className="text-slate-900 mb-8 leading-[1.1] text-7xl font-bold tracking-tight min-h-[160px]">
+            <h1 className="text-slate-900 mb-6 md:mb-8 leading-[1.1] text-5xl md:text-7xl font-bold tracking-tight min-h-[120px] md:min-h-[160px]">
               Travel
               <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-gray-900 to-slate-700">

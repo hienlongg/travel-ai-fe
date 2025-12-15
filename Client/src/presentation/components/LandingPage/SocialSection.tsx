@@ -17,15 +17,15 @@ const hashtags = [
 
 export function SocialSection() {
   return (
-    <section className="py-32 bg-slate-50 relative overflow-hidden">
+    <section className="py-16 md:py-32 bg-slate-50 relative overflow-hidden">
       {/* Background decoration */}
       <div className="absolute inset-0 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:16px_16px] opacity-50"></div>
       
-      <div className="container mx-auto px-8 relative z-10">
+      <div className="container mx-auto px-6 md:px-8 relative z-10">
         <div className="max-w-5xl mx-auto text-center">
-          <div className="mb-16">
+          <div className="mb-12 md:mb-16">
             <span className="text-gray-900 font-semibold tracking-wider text-sm uppercase mb-4 block">Community</span>
-            <h2 className="text-slate-900 text-5xl font-bold tracking-tight">
+            <h2 className="text-slate-900 text-3xl md:text-5xl font-bold tracking-tight">
               Tag us on your next trip.
             </h2>
           </div>
