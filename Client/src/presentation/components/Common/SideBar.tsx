@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '@/app/providers/AuthProvider';
 import {
   MessageSquare, BookHeart, ChevronLeft, ChevronRight,
   Lightbulb, PlusSquare, Heart, User, LogOut
@@ -138,6 +139,12 @@ const Sidebar: React.FC<SidebarProps> = ({ onModalChange }) => {
     setIsMobileOpen(false); // Close mobile menu on click
   };
 
+  // Xử lý logout
+  const handleLogout = async () => {
+    await logout();
+    navigate('/'); // Quay về trang chủ hoặc reload nếu cần
+  };
+
   return (
     <>
       {/* MOBILE TOGGLE BUTTON (Modified to be outside the flow if possible, but here relative works if parent allows) 
@@ -217,6 +224,90 @@ const Sidebar: React.FC<SidebarProps> = ({ onModalChange }) => {
              >
                 {isCollapsed ? <ChevronRight /> : <ChevronLeft />}
              </button>
+      {/* FOOTER */}
+      <div className="p-4 border-t border-gray-100 z-10 bg-white w-full">
+        <div className={`flex items-start justify-between 
+                         transition-all duration-300 
+          ${isCollapsed ? "flex-col items-center" : "flex-row"}`}>
+          <div className="flex items-start gap-3 min-w-0 flex-1">
+
+            {/* Avatar */}
+            {user ? (
+              // LOGGED IN STATE
+              <div className="flex flex-row gap-3 w-full">
+                <img
+                  src={user.avatar || `https://ui-avatars.com/api/?name=${user.name || 'User'}&background=random`}
+                  alt="Avatar"
+                  className="w-10 h-10 rounded-full border border-gray-200 object-cover flex-shrink-0"
+                />
+
+                {!isCollapsed && (
+                  <div className="flex flex-col min-w-0 flex-1">
+                    <span className="font-semibold text-gray-800 truncate" title={user.name || user.email}>
+                      {user.name || user.email?.split('@')[0]}
+                    </span>
+                    <button
+                      onClick={handleLogout}
+                      className="text-xs text-black mt-1 hover:underline text-left flex items-center gap-1"
+                    >
+                      <LogOut size={12} /> Logout
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              // GUEST STATE
+              <div
+                onClick={() => setIsLoginOpen(true)}
+                className="flex flex-row gap-3 w-full cursor-pointer group"
+              >
+                <div
+                  className="w-10 h-10 rounded-full bg-sky-100 
+                                flex items-center justify-center 
+                                flex-shrink-0 
+                                group-hover:bg-sky-200 transition-colors"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="h-6 w-6 text-gray-700"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    strokeWidth="2"
+                    stroke="currentColor"
+                  >
+                    <path strokeLinecap="round"
+                      strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                  </svg>
+                </div>
+
+                {!isCollapsed && (
+                  <div className="flex flex-col min-w-0">
+                    <span className="font-semibold text-gray-800 truncate group-hover:text-sky-600 transition-colors">
+                      Sign In
+                    </span>
+                    <span className="text-xs text-gray-400 mt-2">
+                      Wait for adventure!
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
+
+          </div>
+        ) : (
+          <div className={`flex gap-2 ${isCollapsed ? 'flex-col' : ''}`}>
+            <button
+              onClick={() => setIsLoginOpen(true)}
+              className={`flex-1 px-3 py-2 text-sm font-semibold text-black border-2 border-black rounded-lg hover:bg-gray-100 transition-colors ${isCollapsed ? 'text-xs' : ''}`}
+            >
+              {isCollapsed ? 'Log in' : 'Log in'}
+            </button>
+            <button
+              onClick={() => setIsRegisterOpen(true)}
+              className={`flex-1 px-3 py-2 text-sm font-semibold text-white bg-black rounded-lg hover:bg-gray-800 transition-colors ${isCollapsed ? 'text-xs' : ''}`}
+            >
+              {isCollapsed ? 'Sign up' : 'Sign up'}
+            </button>
           </div>
         </div>
 

@@ -129,10 +129,22 @@ Client/
 Create a `.env` file in the Client directory:
 
 ```env
-VITE_API_BASE_URL=http://localhost:5000
+VITE_API_URL=http://localhost:5000
+VITE_GOOGLE_CLIENT_ID=your_google_client_id_here
 ```
 
-### Backend API Integration
+### Google Login Setup
+
+To enable Google Login functionality:
+
+1. Go to [Google Cloud Console](https://console.cloud.google.com/)
+2. Create a new project or select an existing one
+3. Navigate to **APIs & Services** > **Credentials**
+4. Create **OAuth client ID** (Application type: Web application)
+5. Add Authorized JavaScript origins: `http://localhost:5173`
+6. Copy the **Client ID** and add it to your `.env` file
+
+### Connecting to Backend
 
 The client communicates with a Flask backend API for:
 - User authentication (login/register/logout)
