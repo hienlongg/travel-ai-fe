@@ -1,4 +1,3 @@
-//import { ImageWithFallback } from "./figma/ImageWithFallback";
 import { useNavigate } from "react-router-dom";
 import { Heart, Bookmark, ArrowRight } from "lucide-react";
 
@@ -66,7 +65,7 @@ export function PopularItineraries() {
               {/* Action buttons */}
               <div className="p-6 pt-0 space-y-3">
                 <button
-                  onClick={() => navigate('/chat')}
+                  onClick={() => navigate("/chat")}
                   className="w-full py-4 bg-gray-50 text-gray-900 rounded-2xl font-semibold hover:bg-gray-100 transition-colors flex items-center justify-center gap-2 group/btn cursor-pointer"
                 >
                   <span className="text-xl group-hover/btn:rotate-90 transition-transform duration-300">
@@ -99,20 +98,13 @@ export function PopularItineraries() {
             <h2 className="text-slate-900 mb-8 text-5xl font-bold tracking-tight leading-tight">
               Personalised itineraries.
             </h2>
-            <p className="text-slate-600 leading-relaxed text-lg mb-8 font-light">
-              {/* Visit our{" "}
-              <a
-                href="#"
-                className="text-gray-900 font-medium underline decoration-gray-300 underline-offset-4 hover:text-black hover:decoration-gray-500 transition-all"
-              >
-                Inspiration page
-              </a>{" "} */}
+            <p className="text-slate-600 leading-relaxed text-base md:text-lg mb-8 font-light">
               Discover suitable destinations, add them to your trip plan to
               create a journey that’s uniquely yours.
             </p>
 
             <button
-              onClick={() => navigate('/chat')}
+              onClick={() => navigate("/chat")}
               className="group flex items-center gap-3 px-8 py-4 bg-slate-900 text-white rounded-full font-medium hover:bg-slate-800 transition-all hover:shadow-lg hover:-translate-y-1 cursor-pointer"
             >
               Explore your itineraries

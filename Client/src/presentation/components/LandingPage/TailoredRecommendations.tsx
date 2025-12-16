@@ -1,4 +1,3 @@
-//import { ImageWithFallback } from "./figma/ImageWithFallback";
 import { useNavigate } from "react-router-dom";
 import { Sparkles, MapPin, Calendar, Camera } from "lucide-react";
 
@@ -66,7 +65,7 @@ export function TailoredRecommendations() {
             <p className="text-slate-600 text-lg leading-relaxed mb-12 font-light">
               Upload a photo and we’ll instantly recognize the place or type of
               destination. Get a short, friendly description along with reasons
-              why it’s worth visiting
+              why it’s worth visiting.
             </p>
 
             {/* Recommendation cards mockup */}
@@ -174,12 +173,6 @@ export function TailoredRecommendations() {
                 <button className="px-4 py-2 border-b-2 border-gray-900 text-gray-900 font-medium text-sm">
                   Diary
                 </button>
-                {/* <button className="px-4 py-2 text-slate-400 font-medium text-sm hover:text-slate-600 transition-colors">
-                  Itinerary
-                </button>
-                <button className="px-4 py-2 text-slate-400 font-medium text-sm hover:text-slate-600 transition-colors">
-                  Budget
-                </button> */}
               </div>
 
               <div className="space-y-6">

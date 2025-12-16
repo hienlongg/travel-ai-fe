@@ -1,4 +1,3 @@
-//import { ImageWithFallback } from "./figma/ImageWithFallback";
 import { useNavigate } from "react-router-dom";
 import {
   Palmtree,
