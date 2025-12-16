@@ -40,11 +40,6 @@ export default function ChatbotPage() {
   ) => {
     console.log("📍 Raw backend locations:", locations);
     setSuggestedLocations(locations);
-    // On mobile, switch to map when locations are found?
-    // Maybe optional, but let's keep it manual for now or auto-switch
-    // if (locations.length > 0 && isMobile) {
-    //    // setMobileView('map'); // Optional: Auto-switch to map
-    // }
   };
 
   const handleMouseDown = useCallback(() => {

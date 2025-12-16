@@ -16,8 +16,8 @@ interface LocationCardProps {
 }
 
 /*
-- Single location card in the Travel Log feed.
-- Handles local image carousel + upload + favorite toggle + notes.
+- Single location card in the Travel Log feed
+- Handles local image carousel + upload + favorite toggle + notes
 */
 const LocationCard: React.FC<LocationCardProps> = ({
   item,
@@ -76,9 +76,11 @@ const LocationCard: React.FC<LocationCardProps> = ({
       />
 
       {/* Image section */}
-      <div className="relative aspect-[4/3] rounded-2xl 
+      <div
+        className="relative aspect-[4/3] rounded-2xl 
                       overflow-hidden bg-gray-100 
-                      transform-gpu isolate">
+                      transform-gpu isolate"
+      >
         <img
           src={item.imageUrls[currentImgIndex]}
           alt={item.name}
@@ -87,43 +89,51 @@ const LocationCard: React.FC<LocationCardProps> = ({
                     duration-700 hover:scale-105 cursor-zoom-in z-0"
         />
 
-        <div className="absolute inset-0 rounded-2xl 
+        <div
+          className="absolute inset-0 rounded-2xl 
                         border border-black/10 
-                        pointer-events-none z-50" />
+                        pointer-events-none z-50"
+        />
 
         {/* Top-right actions */}
-        <div className="absolute top-3 right-3 flex gap-2 z-[60] 
+        <div
+          className="absolute top-3 right-3 flex gap-2 z-[60] 
                         opacity-0 group-hover:opacity-100 
-                        transition-opacity duration-200">
+                        transition-opacity duration-200"
+        >
           {/* Favorite toggle - Now uses backend save API */}
           <button
             onClick={async (e) => {
               e.stopPropagation();
               try {
-                console.log('Saving location:', item.name);
-                const { toggleSaveLocation } = await import('../../../utils/saveApi');
+                console.log("Saving location:", item.name);
+                const { toggleSaveLocation } = await import(
+                  "../../../utils/saveApi"
+                );
                 const result = await toggleSaveLocation({
                   name: item.name,
                   address: item.address,
                   lat: item.lat,
                   lng: item.lng,
                   description: item.notes,
-                  imageUrl: item.imageUrls[0]
+                  imageUrl: item.imageUrls[0],
                 });
-                console.log('Location save result:', result);
+                console.log("Location save result:", result);
                 // Update local state after successful save
                 onToggleFavorite(item.id);
               } catch (error) {
-                console.error('Failed to save location:', error);
-                alert('Failed to save location. Please try again.');
+                console.error("Failed to save location:", error);
+                alert("Failed to save location. Please try again.");
               }
             }}
             className={`w-10 h-10 rounded-full flex items-center 
                         justify-center backdrop-blur-md shadow-sm 
                         transition-colors 
-                        ${item.isFavorite ? "bg-red-500 text-white" 
-                                          : "bg-white/90 text-gray-700 hover:bg-white"
-              }`}
+                        ${
+                          item.isFavorite
+                            ? "bg-red-500 text-white"
+                            : "bg-white/90 text-gray-700 hover:bg-white"
+                        }`}
           >
             <svg
               className="w-5 h-5"
@@ -240,15 +250,18 @@ const LocationCard: React.FC<LocationCardProps> = ({
               </svg>
             </button>
 
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 
-                            flex gap-1.5 z-[60] p-1 rounded-full">
+            <div
+              className="absolute bottom-4 left-1/2 -translate-x-1/2 
+                            flex gap-1.5 z-[60] p-1 rounded-full"
+            >
               {item.imageUrls.map((_, idx) => (
                 <div
                   key={idx}
-                  className={`w-1.5 h-1.5 rounded-full shadow-sm transition-all ${idx === currentImgIndex
-                    ? "bg-white scale-125"
-                    : "bg-white/50"
-                    }`}
+                  className={`w-1.5 h-1.5 rounded-full shadow-sm transition-all ${
+                    idx === currentImgIndex
+                      ? "bg-white scale-125"
+                      : "bg-white/50"
+                  }`}
                 />
               ))}
             </div>
@@ -265,9 +278,11 @@ const LocationCard: React.FC<LocationCardProps> = ({
 
         {/* Notes section */}
         {item.notes && (
-          <div className="mt-2 text-sm text-gray-600 italic 
+          <div
+            className="mt-2 text-sm text-gray-600 italic 
                           bg-gray-50 p-2 rounded-lg 
-                          border border-gray-100">
+                          border border-gray-100"
+          >
             "{item.notes}"
           </div>
         )}
@@ -283,13 +298,17 @@ const LocationCard: React.FC<LocationCardProps> = ({
                      hover:text-gray-700 flex items-center 
                      gap-1 transition-colors"
         >
-          <svg className="w-4 h-4" 
-               fill="none" 
-               stroke="currentColor" 
-               viewBox="0 0 24 24">
-            <path strokeLinecap="round"
+          <svg
+            className="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
               strokeLinejoin="round"
-              strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+              strokeWidth={2}
+              d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
             />
           </svg>
           {item.notes ? "Edit notes" : "Add notes"}

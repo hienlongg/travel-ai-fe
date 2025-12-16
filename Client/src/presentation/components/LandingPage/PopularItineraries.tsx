@@ -1,4 +1,3 @@
-//import { ImageWithFallback } from "./figma/ImageWithFallback";
 import { useNavigate } from "react-router-dom";
 import { Heart, Bookmark, ArrowRight } from "lucide-react";
 
@@ -100,13 +99,6 @@ export function PopularItineraries() {
               Personalised itineraries.
             </h2>
             <p className="text-slate-600 leading-relaxed text-base md:text-lg mb-8 font-light">
-              {/* Visit our{" "}
-              <a
-                href="#"
-                className="text-gray-900 font-medium underline decoration-gray-300 underline-offset-4 hover:text-black hover:decoration-gray-500 transition-all"
-              >
-                Inspiration page
-              </a>{" "} */}
               Discover suitable destinations, add them to your trip plan to
               create a journey that’s uniquely yours.
             </p>
