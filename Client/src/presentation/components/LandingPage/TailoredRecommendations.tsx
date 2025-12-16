@@ -44,26 +44,26 @@ export function TailoredRecommendations() {
   const navigate = useNavigate();
 
   return (
-    <section className="py-16 md:py-32 bg-white relative overflow-hidden">
+    <section className="py-32 bg-white relative overflow-hidden">
       {/* Background decoration */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]"></div>
 
-      <div className="container mx-auto px-6 md:px-8 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-32 items-start max-w-7xl mx-auto">
+      <div className="container mx-auto px-8 relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-32 items-start max-w-7xl mx-auto">
           {/* Left - Tailored recommendations */}
           <div className="relative">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gray-50 border border-gray-200 text-gray-900 text-xs font-medium mb-6">
               <Sparkles className="w-3 h-3" />
               AI Recognition
             </div>
-            <h2 className="text-slate-900 mb-6 text-3xl md:text-4xl font-bold tracking-tight">
+            <h2 className="text-slate-900 mb-6 text-4xl font-bold tracking-tight">
               Smart
               <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-gray-900 to-slate-700">
                 Place Recognition
               </span>
             </h2>
-            <p className="text-slate-600 text-base md:text-lg leading-relaxed mb-12 font-light">
+            <p className="text-slate-600 text-lg leading-relaxed mb-12 font-light">
               Upload a photo and we’ll instantly recognize the place or type of
               destination. Get a short, friendly description along with reasons
               why it’s worth visiting
@@ -77,9 +77,8 @@ export function TailoredRecommendations() {
                     key={index}
                     className="bg-white/80 backdrop-blur-md rounded-2xl shadow-lg border border-white/50 overflow-hidden flex items-center gap-4 p-4 transition-all duration-500 hover:shadow-xl hover:scale-105 hover:bg-white"
                     style={{
-                      transform: `translateX(${index * 20}px) rotate(${
-                        index * -2
-                      }deg)`,
+                      transform: `translateX(${index * 20}px) rotate(${index * -2
+                        }deg)`,
                       position: index > 0 ? "absolute" : "relative",
                       top: index > 0 ? `${index * 80}px` : "auto",
                       zIndex: recommendations.length - index,
@@ -124,7 +123,7 @@ export function TailoredRecommendations() {
               <Camera className="w-3 h-3" />
               Memories
             </div>
-            <h2 className="text-slate-900 mb-6 text-3xl md:text-4xl font-bold tracking-tight">
+            <h2 className="text-slate-900 mb-6 text-4xl font-bold tracking-tight">
               Travel Diary
               <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-slate-800 to-gray-900">
@@ -132,9 +131,8 @@ export function TailoredRecommendations() {
               </span>
             </h2>
             <p className="text-slate-600 text-lg leading-relaxed mb-12 font-light">
-              Type a place name or address – we’ll save it as a diary entry with
-              time and location. Add optional notes to capture what you did, how
-              you felt, or any special moments.
+              Type a place name or address – we’ll save it as a diary entry with time and location.
+              Add optional notes to capture what you did, how you felt, or any special moments.
             </p>
 
             {/* Trip plan mockup */}
@@ -240,7 +238,7 @@ export function TailoredRecommendations() {
                 ))}
 
                 <button
-                  onClick={() => navigate("/travellog")}
+                  onClick={() => navigate('/travellog')}
                   className="w-full py-3.5 border border-dashed border-gray-300 text-gray-900 rounded-xl text-sm font-medium hover:bg-gray-50 hover:border-gray-400 transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <span>+</span>
