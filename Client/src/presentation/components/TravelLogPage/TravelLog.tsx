@@ -101,34 +101,38 @@ const TravelLog: React.FC<TravelLogProps> = ({
     <div className="h-full w-full flex flex-col relative">
       {/* HEADER */}
       <div
-        className={`${shouldHideFixedElements ? "absolute z-0" : "sticky z-50"
-          } top-0 bg-white/95 backdrop-blur-md pt-4 
+        className={`${
+          shouldHideFixedElements ? "absolute z-0" : "sticky z-50"
+        } top-0 bg-white/95 backdrop-blur-md pt-4 
             shadow-sm border-b border-gray-100 transition-all`}
       >
         <div className="w-full px-4 sm:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-center 
-                          justify-between gap-4 mb-4">
+          <div
+            className="flex flex-col sm:flex-row sm:items-center 
+                          justify-between gap-4 mb-4"
+          >
             <h1 className="text-xl font-bold flex items-center gap-2 cursor-pointer">
               Travel Log
               {typeof visitedCount === "number" && (
-                <span className="text-xs font-normal text-gray-500 
-                                 bg-gray-100 px-2 py-1 rounded-full">
+                <span
+                  className="text-xs font-normal text-gray-500 
+                                 bg-gray-100 px-2 py-1 rounded-full"
+                >
                   {visitedCount} places
                 </span>
               )}
-
               {loading && (
-                <span className="text-xs text-gray-400">
-                  Loading...
-                </span>
+                <span className="text-xs text-gray-400">Loading...</span>
               )}
             </h1>
 
             {/* Search box */}
-            <div className="flex items-center bg-gray-100 rounded-full 
+            <div
+              className="flex items-center bg-gray-100 rounded-full 
                             px-4 py-2.5 w-full sm:w-80 transition-all 
                             focus-within:bg-white focus-within:shadow-md 
-                            border border-transparent focus-within:border-gray-200">
+                            border border-transparent focus-within:border-gray-200"
+            >
               <svg
                 className="w-5 h-5 text-gray-500 mr-2"
                 fill="none"
@@ -205,8 +209,9 @@ const TravelLog: React.FC<TravelLogProps> = ({
 
       {/* FLOATING ADD BUTTON */}
       <div
-        className={`${shouldHideFixedElements ? "absolute z-0" : "absolute z-[100]"
-          } bottom-8 w-full flex justify-end px-8 pointer-events-none transition-all`}
+        className={`${
+          shouldHideFixedElements ? "absolute z-0" : "absolute z-[100]"
+        } bottom-8 w-full flex justify-end px-8 pointer-events-none transition-all`}
       >
         <button
           onClick={() => {
@@ -264,8 +269,10 @@ const TravelLog: React.FC<TravelLogProps> = ({
             </svg>
           </button>
 
-          <div className="relative w-full h-full flex 
-                          items-center justify-center p-4">
+          <div
+            className="relative w-full h-full flex 
+                          items-center justify-center p-4"
+          >
             <img
               src={lightboxImages[lightboxIndex]}
               alt="Full"
@@ -324,13 +331,15 @@ const TravelLog: React.FC<TravelLogProps> = ({
 
       {/* ADD PLACE MODAL */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center 
-                        justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-2xl 
-                          w-full max-w-lg p-6 space-y-4">
-            <h2 className="text-xl font-bold">
-              Add visited place
-            </h2>
+        <div
+          className="fixed inset-0 z-[100] flex items-center 
+                        justify-center bg-black/60 backdrop-blur-sm p-4"
+        >
+          <div
+            className="bg-white rounded-2xl shadow-2xl 
+                          w-full max-w-lg p-6 space-y-4"
+          >
+            <h2 className="text-xl font-bold">Add visited place</h2>
 
             <input
               type="text"

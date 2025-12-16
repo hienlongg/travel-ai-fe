@@ -3,7 +3,7 @@ import { MessageBubble } from "../ChatbotPage/MessageBubble";
 import { InputBar } from "../ChatbotPage/InputBar";
 import { type SuggestedLocation } from "../../../types/location";
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000';
+const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 
 interface Message {
   id: number;
@@ -15,7 +15,10 @@ interface Message {
 }
 
 interface ChatWindowProps {
-  onLocationUpdate?: (location: string, locations?: SuggestedLocation[]) => void;
+  onLocationUpdate?: (
+    location: string,
+    locations?: SuggestedLocation[]
+  ) => void;
 }
 
 export function ChatWindow({ onLocationUpdate }: ChatWindowProps) {
@@ -44,8 +47,10 @@ export function ChatWindow({ onLocationUpdate }: ChatWindowProps) {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-
-  const sendMessageToAPI = async (messageText: string, imageFile?: File): Promise<void> => {
+  const sendMessageToAPI = async (
+    messageText: string,
+    imageFile?: File
+  ): Promise<void> => {
     const botMessageId = Date.now() + 1;
 
     // Add empty bot message that will be streamed
@@ -96,7 +101,7 @@ export function ChatWindow({ onLocationUpdate }: ChatWindowProps) {
         body: JSON.stringify(payload),
       });
 
-      // Nếu stream lỗi → fallback non-stream
+      // Nếu stream lỗi -> fallback non-stream
       if (!response.ok) {
         // If streaming fails, try non-streaming endpoint
         const fallbackPayload: any = { message: messageText };
@@ -128,7 +133,7 @@ export function ChatWindow({ onLocationUpdate }: ChatWindowProps) {
           )
         );
 
-        // ✅ đọc locations từ root
+        // đọc locations từ root
         if (
           data.locations &&
           Array.isArray(data.locations) &&
@@ -177,13 +182,11 @@ export function ChatWindow({ onLocationUpdate }: ChatWindowProps) {
             if (data.done) {
               setMessages((prev) =>
                 prev.map((msg) =>
-                  msg.id === botMessageId
-                    ? { ...msg, isStreaming: false }
-                    : msg
+                  msg.id === botMessageId ? { ...msg, isStreaming: false } : msg
                 )
               );
 
-              // ✅ đọc locations từ event cuối
+              // đọc locations từ event cuối
               if (
                 data.locations &&
                 Array.isArray(data.locations) &&
@@ -203,7 +206,7 @@ export function ChatWindow({ onLocationUpdate }: ChatWindowProps) {
         }
       }
 
-      // Mark streaming as complete (phòng trường hợp done không bắn)
+      // Mark streaming as complete
       setMessages((prev) =>
         prev.map((msg) =>
           msg.id === botMessageId ? { ...msg, isStreaming: false } : msg
@@ -212,16 +215,18 @@ export function ChatWindow({ onLocationUpdate }: ChatWindowProps) {
     } catch (error) {
       console.error("Chat error:", error);
       const errorMessage =
-        error instanceof Error ? error.message : "Đã xảy ra lỗi khi xử lý tin nhắn";
+        error instanceof Error
+          ? error.message
+          : "Đã xảy ra lỗi khi xử lý tin nhắn";
 
       setMessages((prev) =>
         prev.map((msg) =>
           msg.id === botMessageId
             ? {
-              ...msg,
-              text: `❌ ${errorMessage}. Vui lòng thử lại sau.`,
-              isStreaming: false,
-            }
+                ...msg,
+                text: `❌ ${errorMessage}. Vui lòng thử lại sau.`,
+                isStreaming: false,
+              }
             : msg
         )
       );

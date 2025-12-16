@@ -9,12 +9,12 @@ import type {
   TravelLogAddVisitedResponse,
 } from "../../types/location";
 
-// Backend base URL (you can override via Vite env)
+// Backend base URL
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:5000";
 
 /*
-- Map a backend TravelLogLocation to the UI LocationItem type.
-- This keeps the TravelLog components independent from backend structure.
+- Map a backend TravelLogLocation to the UI LocationItem type
+- This keeps the TravelLog components independent from backend structure
 */
 function mapBackendLocationToLocationItem(
   loc: TravelLogLocation
@@ -111,7 +111,7 @@ export default function TravelLogPage() {
       setLocations((prev) => prev.filter((i) => i.id !== id));
       setVisitedCount((prev) => Math.max(0, prev - 1));
 
-      // 2. Call Backend API if slug exists (backend may not support DELETE yet)
+      // 2. Call Backend API if slug exists
       if (item.slug) {
         try {
           const res = await fetch(
@@ -123,7 +123,6 @@ export default function TravelLogPage() {
           );
 
           if (!res.ok) {
-            // Backend might not support DELETE yet - just log warning
             console.warn(
               `Delete API returned ${res.status}. Item removed from UI only.`
             );
@@ -269,9 +268,7 @@ export default function TravelLogPage() {
     }
   };
 
-  const [viewMode, setViewMode] = useState<'list' | 'map'>('list');
-
-  // ... existing code ...
+  const [viewMode, setViewMode] = useState<"list" | "map">("list");
 
   return (
     <div className="flex h-screen w-full bg-white relative overflow-hidden">
@@ -280,38 +277,41 @@ export default function TravelLogPage() {
         <Sidebar onModalChange={setIsSidebarModalOpen} />
       </div>
 
-      {/* MOBILE TABS (List / Map Switcher) - Visible only on mobile */}
-      {/* Placed absolute or fixed? It should be in the flow of the main content ideally, 
-          but since we have two parallel divs, we might need a wrapper or put it in one of them 
-          or just fixed at bottom/top. 
-          Let's put it fixed at the bottom for easy reach? Or top? 
-          The Sidebar hamburger is top-left.
-          Let's put Tabs at the top right or floating bottom. 
-          Floating Bottom is good for maps. */}
-      
-      <div className="md:hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[1500] 
-                      bg-white rounded-full shadow-lg border border-gray-200 p-1 flex gap-1">
-          <button
-            onClick={() => setViewMode('list')}
-            className={`px-6 py-2 rounded-full text-sm font-semibold transition-colors
-              ${viewMode === 'list' ? 'bg-black text-white' : 'text-gray-600 hover:bg-gray-100'}`}
-          >
-            List
-          </button>
-          <button
-            onClick={() => setViewMode('map')}
-            className={`px-6 py-2 rounded-full text-sm font-semibold transition-colors
-              ${viewMode === 'map' ? 'bg-black text-white' : 'text-gray-600 hover:bg-gray-100'}`}
-          >
-            Map
-          </button>
+      <div
+        className="md:hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[1500] 
+                      bg-white rounded-full shadow-lg border border-gray-200 p-1 flex gap-1"
+      >
+        <button
+          onClick={() => setViewMode("list")}
+          className={`px-6 py-2 rounded-full text-sm font-semibold transition-colors
+              ${
+                viewMode === "list"
+                  ? "bg-black text-white"
+                  : "text-gray-600 hover:bg-gray-100"
+              }`}
+        >
+          List
+        </button>
+        <button
+          onClick={() => setViewMode("map")}
+          className={`px-6 py-2 rounded-full text-sm font-semibold transition-colors
+              ${
+                viewMode === "map"
+                  ? "bg-black text-white"
+                  : "text-gray-600 hover:bg-gray-100"
+              }`}
+        >
+          Map
+        </button>
       </div>
 
       {/* 2. LIST (Center) */}
-      <div className={`
+      <div
+        className={`
           flex-1 bg-gray-50 p-6 overflow-y-auto items-start
-          ${viewMode === 'map' ? 'hidden md:flex' : 'flex'}
-      `}>
+          ${viewMode === "map" ? "hidden md:flex" : "flex"}
+      `}
+      >
         {error && (
           <div className="mb-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded w-full">
             {error}
@@ -336,7 +336,7 @@ export default function TravelLogPage() {
           flex-1 h-full relative z-0 
           min-w-0 bg-gray-100 md:rounded-l-4xl 
           overflow-hidden
-          ${viewMode === 'list' ? 'hidden md:block' : 'block'}
+          ${viewMode === "list" ? "hidden md:block" : "block"}
         `}
       >
         <MapView locations={locations} />
