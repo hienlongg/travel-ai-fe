@@ -147,6 +147,10 @@ const Sidebar: React.FC<SidebarProps> = ({ onModalChange }) => {
 
   return (
     <>
+      {/* MOBILE TOGGLE BUTTON (Modified to be outside the flow if possible, but here relative works if parent allows) 
+          Since parent wrapper is "relative", absolute positioning here puts it in the wrapper. 
+          But the wrapper is collapsed to 0 width on mobile. 
+          So we need "fixed" for the toggle button to ensure it's visible. */}
       <button
         onClick={() => setIsMobileOpen(true)}
         className="md:hidden fixed top-4 left-4 z-[1900] 
