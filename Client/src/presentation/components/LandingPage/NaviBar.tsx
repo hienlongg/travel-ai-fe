@@ -8,7 +8,6 @@ export default function NavBar() {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const { user, logout } = useAuth();
 
-  // 👇 LOGIC: Nếu có avatar từ DB (Google) thì dùng, không thì dùng icon mặc định
   const avatarSrc = user?.avatar || userIcon;
 
   return (
@@ -64,47 +63,60 @@ export default function NavBar() {
 
               {!user && (
                 <>
-                  <a href="/login" className="text-black hover:underline underline-offset-4 font-medium">Login</a>
-                  <a href="/register" className="text-black hover:underline underline-offset-4 font-medium">Sign Up</a>
+                  <a
+                    href="/login"
+                    className="text-black hover:underline underline-offset-4 font-medium"
+                  >
+                    Login
+                  </a>
+                  <a
+                    href="/register"
+                    className="text-black hover:underline underline-offset-4 font-medium"
+                  >
+                    Sign Up
+                  </a>
                 </>
               )}
 
               {user && (
                 <div className="flex items-center gap-6">
                   <a href="/dashboard" className="flex items-center gap-2">
-       
                     <img
                       src={avatarSrc}
                       alt="User Avatar"
                       className="h-8 w-8 sm:h-10 sm:w-10 md:h-12 md:w-12 rounded-full object-cover border border-gray-300"
                     />
                   </a>
-                  <button onClick={logout} className="text-black-600 hover:underline underline-offset-4 font-medium">
+                  <button
+                    onClick={logout}
+                    className="text-black-600 hover:underline underline-offset-4 font-medium"
+                  >
                     Logout
                   </button>
 
                   {/* Dropdown menu */}
                   {userMenuOpen && (
-                  <div className="absolute right-0 top-full mt-3 w-40 bg-white 
-                                  border border-gray-200 rounded-xl shadow-lg py-2 flex flex-col">
-                    
-                    <a
-                      href="/dashboard"
-                      className="px-4 py-2 font-medium text-black 
-                                hover:underline underline-offset-4"
+                    <div
+                      className="absolute right-0 top-full mt-3 w-40 bg-white 
+                                  border border-gray-200 rounded-xl shadow-lg py-2 flex flex-col"
                     >
-                      View Profile
-                    </a>
+                      <a
+                        href="/dashboard"
+                        className="px-4 py-2 font-medium text-black 
+                                hover:underline underline-offset-4"
+                      >
+                        View Profile
+                      </a>
 
-                    <button
-                      onClick={logout}
-                      className="px-4 py-2 text-left font-medium text-black
+                      <button
+                        onClick={logout}
+                        className="px-4 py-2 text-left font-medium text-black
                                 hover:underline underline-offset-4"
-                    >
-                      Logout
-                    </button>
-                  </div>
-                )}
+                      >
+                        Logout
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -119,7 +131,11 @@ export default function NavBar() {
           </div>
 
           {/* Menu mobile */}
-          <div className={`md:hidden transition-all duration-200 ${open ? "max-h-80 opacity-100 py-3" : "max-h-0 opacity-0 py-0"}`}>
+          <div
+            className={`md:hidden transition-all duration-200 ${
+              open ? "max-h-80 opacity-100 py-3" : "max-h-0 opacity-0 py-0"
+            }`}
+          >
             <div className="flex flex-col gap-3 border-t border-gray-200 pt-3">
               <a
                 href="/inspiration"
@@ -142,8 +158,18 @@ export default function NavBar() {
               {/* Mobile: only shows Login / Sign Up when not logged in */}
               {!user && (
                 <>
-                  <a href="/login" className="text-center text-black hover:underline underline-offset-4 font-medium">Login</a>
-                  <a href="/register" className="text-center text-black hover:underline underline-offset-4 font-medium">Sign Up</a>
+                  <a
+                    href="/login"
+                    className="text-center text-black hover:underline underline-offset-4 font-medium"
+                  >
+                    Login
+                  </a>
+                  <a
+                    href="/register"
+                    className="text-center text-black hover:underline underline-offset-4 font-medium"
+                  >
+                    Sign Up
+                  </a>
                 </>
               )}
 
@@ -161,7 +187,10 @@ export default function NavBar() {
                       className="h-10 w-10 sm:h-12 sm:w-12 rounded-full object-cover border border-gray-300"
                     />
                   </a>
-                  <button onClick={logout} className="text-red-600 hover:underline underline-offset-4 font-medium">
+                  <button
+                    onClick={logout}
+                    className="text-red-600 hover:underline underline-offset-4 font-medium"
+                  >
                     Logout
                   </button>
                 </div>
