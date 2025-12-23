@@ -5,7 +5,6 @@ import userIcon from "@/assets/userIcon.png";
 
 export default function NavBar() {
   const [open, setOpen] = useState(false);
-  const [userMenuOpen, setUserMenuOpen] = useState(false);
   const { user, logout } = useAuth();
 
   const avatarSrc = user?.avatar || userIcon;
