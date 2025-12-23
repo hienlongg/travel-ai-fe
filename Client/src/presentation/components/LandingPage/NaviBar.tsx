@@ -92,30 +92,6 @@ export default function NavBar() {
                   >
                     Logout
                   </button>
-
-                  {/* Dropdown menu */}
-                  {userMenuOpen && (
-                    <div
-                      className="absolute right-0 top-full mt-3 w-40 bg-white 
-                                  border border-gray-200 rounded-xl shadow-lg py-2 flex flex-col"
-                    >
-                      <a
-                        href="/dashboard"
-                        className="px-4 py-2 font-medium text-black 
-                                hover:underline underline-offset-4"
-                      >
-                        View Profile
-                      </a>
-
-                      <button
-                        onClick={logout}
-                        className="px-4 py-2 text-left font-medium text-black
-                                hover:underline underline-offset-4"
-                      >
-                        Logout
-                      </button>
-                    </div>
-                  )}
                 </div>
               )}
             </div>
