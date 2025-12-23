@@ -9,7 +9,7 @@ import type {
     LikeResponse,
 } from '../types/post';
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:5000';
+const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:5000';
 
 // Create a new post
 export async function createPost(data: CreatePostRequest): Promise<Post> {

@@ -3,7 +3,7 @@ import { MessageBubble } from "../ChatbotPage/MessageBubble";
 import { InputBar } from "../ChatbotPage/InputBar";
 import { type SuggestedLocation } from "../../../types/location";
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
+const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 interface Message {
   id: number;
