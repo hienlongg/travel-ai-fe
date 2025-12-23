@@ -14,6 +14,7 @@
     "@emotion/styled": "^11.14.1",
     "@mui/icons-material": "^7.3.5",
     "@mui/material": "^7.3.5",
+    "@react-oauth/google": "^0.13.0",
     "axios": "^1.13.2",
     "lucide-react": "^0.555.0",
     "maplibre-gl": "^4.7.1",
@@ -37,6 +38,6 @@
     "tailwindcss": "^4.0.0",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.46.4",
-    "vite": "^7.2.4"
+    "vite": "^7.3.0"
   }
 }

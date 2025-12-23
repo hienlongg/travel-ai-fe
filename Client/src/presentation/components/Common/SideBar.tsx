@@ -110,8 +110,9 @@ interface SidebarProps {
 const Sidebar: React.FC<SidebarProps> = ({ onModalChange }) => {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
-  const [activeItem, setActiveItem] = useState("Chats");
+  const [activeItem, setActiveItem] = useState("Chat");
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   const [isLoginOpen, setIsLoginOpen] = useState(false);
   const [isRegisterOpen, setIsRegisterOpen] = useState(false);
@@ -182,15 +183,7 @@ const Sidebar: React.FC<SidebarProps> = ({ onModalChange }) => {
           ${isCollapsed ? "md:w-20" : "md:w-64"}
           w-64`}
       >
-        {/* Logo (clickable) */}
-        <button
-          onClick={() => navigate('/')}
-          className={`font-bold text-2xl text-gray-800 
-                      whitespace-nowrap overflow-hidden 
-                      text-left transition-all duration-300 
-            ${isCollapsed ? 'w-0 opacity-0' : 'w-auto opacity-100'}
-            hover:text-black`}
-        >
+        <div className="flex items-center justify-between px-4 py-4">
           {/* Logo (clickable) */}
           <button
             onClick={() => navigate("/")}
@@ -324,28 +317,6 @@ const Sidebar: React.FC<SidebarProps> = ({ onModalChange }) => {
             </div>
           )}
         </div>
-
-        {/* Authentication Modals */}
-        {isLoginOpen && (
-          <LoginModal
-            isOpen={isLoginOpen}
-            onClose={() => setIsLoginOpen(false)}
-            onSwitchToRegister={() => {
-              setIsLoginOpen(false);
-              setIsRegisterOpen(true);
-            }}
-          />
-        )}
-        {isRegisterOpen && (
-          <RegisterModal
-            isOpen={isRegisterOpen}
-            onClose={() => setIsRegisterOpen(false)}
-            onSwitchToLogin={() => {
-              setIsRegisterOpen(false);
-              setIsLoginOpen(true);
-            }}
-          />
-        )}
       </div>
 
       {/* Authentication Modals */}
@@ -369,7 +340,7 @@ const Sidebar: React.FC<SidebarProps> = ({ onModalChange }) => {
           }}
         />
       )}
-    </div>
+    </>
   );
 };
 
