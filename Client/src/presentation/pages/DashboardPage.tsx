@@ -5,7 +5,7 @@ import PostCard from '../components/InspirationPage/PostCard';
 import type { Post } from '../../types/post';
 import { useAuth } from '../../app/providers/AuthProvider';
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:5000';
+const API_BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:5000';
 
 export default function DashboardPage() {
     const navigate = useNavigate();
