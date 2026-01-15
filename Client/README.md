@@ -133,6 +133,21 @@ VITE_API_URL=http://localhost:5000
 VITE_GOOGLE_CLIENT_ID=your_google_client_id_here
 ```
 
+**Note:** Variables must be prefixed with `VITE_` to be accessible in the browser.
+
+### Connecting to Backend
+
+The client communicates with a Flask backend API for:
+- **Authentication:** User login, registration, logout
+- **Chat:** AI-powered travel recommendations with streaming responses
+- **Posts:** Create, read, update, delete travel posts
+- **Travel Log:** Manage visited locations and travel history
+- **Saved Posts:** Bookmark and retrieve saved content
+
+**Default Backend URL (Development):** `http://localhost:5000`
+
+Ensure your backend server is running before starting the development server. See the main repository for backend setup instructions.
+
 ### Google Login Setup
 
 To enable Google Login functionality:
@@ -140,20 +155,14 @@ To enable Google Login functionality:
 1. Go to [Google Cloud Console](https://console.cloud.google.com/)
 2. Create a new project or select an existing one
 3. Navigate to **APIs & Services** > **Credentials**
-4. Create **OAuth client ID** (Application type: Web application)
-5. Add Authorized JavaScript origins: `http://localhost:5173`
-6. Copy the **Client ID** and add it to your `.env` file
+4. Click **Create Credentials** > **OAuth client ID**
+   - Application type: **Web application**
+   - Add Authorized JavaScript origins: `http://localhost:5173`
+   - Add Authorized redirect URIs: `http://localhost:5173/`
+5. Copy the **Client ID**
+6. Add it to your `.env` file as `VITE_GOOGLE_CLIENT_ID`
 
-### Connecting to Backend
-
-The client communicates with a Flask backend API for:
-- User authentication (login/register/logout)
-- Chat message processing with AI
-- Post management (create/read/update/delete)
-- Travel log management
-- Saved posts functionality
-
-**Default API URL:** `http://localhost:5000` (development)
+For production deployment, update the authorized origins and URIs with your deployed domain.
 
 ## 🎨 Styling
 
@@ -208,7 +217,101 @@ The client uses session-based authentication:
 - Protected routes for authenticated users
 - Auth context provider for global auth state
 
-## 📄 License
+## � Deployment
+
+### Vercel Deployment
+
+This project is optimized for deployment on Vercel. The `vercel.json` configuration is included.
+
+**Steps to deploy:**
+
+1. **Connect your repository to Vercel:**
+   - Go to [vercel.com](https://vercel.com)
+   - Click "New Project" and select your repository
+   - Vercel will auto-detect it's a Vite project
+
+2. **Configure environment variables:**
+   - In Vercel dashboard, go to Settings > Environment Variables
+   - Add your environment variables:
+     - `VITE_API_URL` - Your backend API URL (e.g., `https://api.yourdomain.com`)
+     - `VITE_GOOGLE_CLIENT_ID` - Your Google OAuth Client ID
+
+3. **Deploy:**
+   - Vercel will automatically build and deploy on every push to your main branch
+
+### Other Hosting Options
+
+The build output in `dist/` can also be deployed to:
+- Netlify
+- GitHub Pages
+- AWS S3 + CloudFront
+- Any static hosting service
+
+Just run `npm run build` and deploy the `dist/` folder.
+
+## 🐛 Troubleshooting
+
+### Build Issues
+
+**Error: "Module not found"**
+- Run `npm install` to ensure all dependencies are installed
+- Clear npm cache: `npm cache clean --force`
+- Delete `node_modules` and `package-lock.json`, then reinstall
+
+**Error: "vite is not defined"**
+- Ensure Vite is installed: `npm install --save-dev vite`
+- Check `vite.config.ts` exists in the root directory
+
+### Development Server Issues
+
+**Port 5173 already in use:**
+```bash
+# Specify a different port
+npm run dev -- --port 3000
+```
+
+**Changes not reflecting:**
+- Clear browser cache (Ctrl+Shift+Delete or Cmd+Shift+Delete)
+- Hard refresh the page (Ctrl+Shift+R or Cmd+Shift+R)
+- Restart the development server
+
+### API Connection Issues
+
+**CORS errors:**
+- Ensure backend is running and accessible
+- Verify `VITE_API_URL` is correctly set in `.env`
+- Check backend CORS configuration allows requests from your client URL
+
+**401 Unauthorized:**
+- Clear browser cookies and localStorage
+- Log in again
+- Check that backend session is still valid
+
+### Google Login Not Working
+
+- Verify `VITE_GOOGLE_CLIENT_ID` is correct
+- Ensure authorized origin is added in Google Cloud Console
+- Check browser console for specific error messages
+- Ensure cookies are enabled in your browser
+
+## 📚 Project Documentation
+
+### Related Resources
+
+- **Backend Repository** - Flask API server (check main repository)
+- **API Documentation** - Available at `{VITE_API_URL}/docs` (if Swagger is configured)
+- **Component Library** - Material-UI components used throughout the project
+
+### Key Technologies
+
+- [React Documentation](https://react.dev)
+- [TypeScript Handbook](https://www.typescriptlang.org/docs/)
+- [Vite Guide](https://vitejs.dev/guide/)
+- [React Router Documentation](https://reactrouter.com)
+- [Material-UI Components](https://mui.com/components/)
+- [MapLibre GL Documentation](https://maplibre.org/maplibre-gl-js/)
+
+## �📄 License
 
 MIT License
 
